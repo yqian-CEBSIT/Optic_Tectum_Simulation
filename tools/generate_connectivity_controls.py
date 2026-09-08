@@ -42,6 +42,54 @@ def source_groups_for_labels(labels: list[str]) -> np.ndarray:
     return np.asarray(["inhibitory" if label.startswith("I") else "excitatory" for label in labels])
 
 
+def load_neuron_counts(path: Path) -> dict[str, float]:
+    frame = pd.read_csv(path)
+    if not {"Type", "number"}.issubset(frame.columns):
+        raise ValueError(f"{path} must contain Type and number columns.")
+    return dict(zip(frame["Type"].astype(str), frame["number"].astype(float)))
+
+
+def effective_recurrent_radius(
+    block: np.ndarray,
+    labels: list[str],
+    neuron_counts: dict[str, float],
+) -> float:
+    """Spectral radius of the signed population-level expected recurrent gain.
+
+    For source population i and target population j the linearized expected
+    gain is n_i * p_ij * g_i.  This is a matching diagnostic, not a claim that
+    the nonlinear spiking network itself is a linear system.
+    """
+    counts = np.asarray([neuron_counts[label] for label in labels], dtype=float)
+    source_weights = np.asarray(
+        [-6.7 if label.startswith("I") else 0.6 for label in labels], dtype=float
+    )
+    operator = (block * (counts * source_weights)[:, None]).T
+    eigenvalues = np.linalg.eigvals(operator)
+    return float(np.max(np.abs(eigenvalues))) if eigenvalues.size else 0.0
+
+
+def dynamics_match_block(
+    original_block: np.ndarray,
+    control_block: np.ndarray,
+    labels: list[str],
+    neuron_counts: dict[str, float],
+) -> tuple[np.ndarray, float, float, float]:
+    """Uniformly scale a control block to the biological effective radius."""
+    target = effective_recurrent_radius(original_block, labels, neuron_counts)
+    current = effective_recurrent_radius(control_block, labels, neuron_counts)
+    if target <= 0 or current <= 0:
+        raise ValueError("Cannot dynamics-match a recurrent block with zero spectral radius.")
+    scale = target / current
+    matched = control_block * scale
+    if matched.max(initial=0.0) > 1.0 + 1e-12:
+        raise ValueError(
+            f"Dynamics matching would create probability > 1 (scale={scale:.6g}, max={matched.max():.6g})."
+        )
+    achieved = effective_recurrent_radius(matched, labels, neuron_counts)
+    return matched, float(scale), float(target), float(achieved)
+
+
 def row_group_mask(shape: tuple[int, int], source_groups: np.ndarray, group: str) -> np.ndarray:
     return np.broadcast_to((source_groups == group)[:, None], shape)
 
@@ -330,7 +378,13 @@ def validate_source_group_composition(
             raise ValueError(f"Control changed source-group composition for {key}: {value} -> {control[key]}")
 
 
-def summarize_matrix(name: str, matrix: pd.DataFrame, block_labels: list[str], allow_self: bool) -> dict[str, object]:
+def summarize_matrix(
+    name: str,
+    matrix: pd.DataFrame,
+    block_labels: list[str],
+    allow_self: bool,
+    neuron_counts: dict[str, float] | None = None,
+) -> dict[str, object]:
     block = matrix.loc[block_labels, block_labels].to_numpy(dtype=float)
     source_groups = source_groups_for_labels(block_labels)
     mask = edge_mask(block, allow_self)
@@ -355,6 +409,10 @@ def summarize_matrix(name: str, matrix: pd.DataFrame, block_labels: list[str], a
         "max_in_degree": int(col_degree.max()) if col_degree.size else 0,
     }
     summary.update(source_group_summary(block, source_groups, allow_self))
+    if neuron_counts is not None:
+        summary["effective_recurrent_radius"] = effective_recurrent_radius(
+            block, block_labels, neuron_counts
+        )
     return summary
 
 
@@ -376,6 +434,17 @@ def parse_args() -> argparse.Namespace:
         help="Directory for generated control matrices.",
     )
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument(
+        "--counts",
+        type=Path,
+        default=root / "Figure2" / "neuron_number.csv",
+        help="Neuron counts used for the population-level recurrent-gain audit.",
+    )
+    parser.add_argument(
+        "--include-dynamics-matched",
+        action="store_true",
+        help="Also emit uniformly scaled controls matched to the biological effective recurrent radius.",
+    )
     parser.add_argument(
         "--block-start-label",
         default=None,
@@ -409,6 +478,7 @@ def main() -> None:
     block_labels = infer_block_labels(list(matrix.index), args.block_start_label)
     block = matrix.loc[block_labels, block_labels].to_numpy(dtype=float)
     source_groups = source_groups_for_labels(block_labels)
+    neuron_counts = load_neuron_counts(args.counts.resolve())
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     control_names = ("weight_shuffle", "degree_preserving_shuffle", "er_density", "ba_scale_free")
@@ -445,26 +515,46 @@ def main() -> None:
         ),
     )
 
-    summary_rows = [summarize_matrix("original", matrix, block_labels, args.allow_self)]
+    dynamics_metadata: dict[str, dict[str, float]] = {}
+    if args.include_dynamics_matched:
+        for name, control in list(controls.items()):
+            control_block = control.loc[block_labels, block_labels].to_numpy(dtype=float)
+            matched_block, scale, target_radius, achieved_radius = dynamics_match_block(
+                block, control_block, block_labels, neuron_counts
+            )
+            matched_name = f"{name}_dynamics_matched"
+            controls[matched_name] = insert_block(matrix, block_labels, matched_block)
+            dynamics_metadata[matched_name] = {
+                "probability_scale": scale,
+                "target_effective_recurrent_radius": target_radius,
+                "achieved_effective_recurrent_radius": achieved_radius,
+            }
+
+    summary_rows = [
+        summarize_matrix("original", matrix, block_labels, args.allow_self, neuron_counts)
+    ]
     stem = args.connections.stem
     for name, control in controls.items():
         validate_fixed_readout(matrix, control, block_labels)
-        validate_source_group_composition(
-            block,
-            control.loc[block_labels, block_labels].to_numpy(dtype=float),
-            source_groups,
-            args.allow_self,
-        )
+        if name not in dynamics_metadata:
+            validate_source_group_composition(
+                block,
+                control.loc[block_labels, block_labels].to_numpy(dtype=float),
+                source_groups,
+                args.allow_self,
+            )
         output_path = args.output_dir / f"{stem}__{name}__seed{args.seed}.csv"
         control.to_csv(output_path, float_format="%.9g")
-        row = summarize_matrix(name, control, block_labels, args.allow_self)
+        row = summarize_matrix(name, control, block_labels, args.allow_self, neuron_counts)
         row["matrix_seed"] = args.seed
         row["fixed_readout_validated"] = True
-        row["source_group_composition_validated"] = True
+        row["source_group_composition_validated"] = name not in dynamics_metadata
+        row["dynamics_matched"] = name in dynamics_metadata
+        row.update(dynamics_metadata.get(name, {}))
         row["output_csv"] = str(output_path)
-        if name == "degree_preserving_shuffle":
+        if name.startswith("degree_preserving_shuffle"):
             row["double_edge_swaps"] = swaps_done
-        if name == "ba_scale_free":
+        if name.startswith("ba_scale_free"):
             row["ba_initial_nodes"] = args.ba_initial_nodes
             row["ba_edges_per_new_node"] = ba_edges_per_new_node
         summary_rows.append(row)

@@ -11,7 +11,7 @@ import pandas as pd
 from scipy.interpolate import interp1d
 from scipy.ndimage import gaussian_filter1d
 
-from five_ht_conventions import threshold_for_population
+from five_ht_conventions import scaled_threshold_for_population
 
 
 bm.enable_x64()
@@ -56,6 +56,8 @@ def _prepare_rgc_inputs_cached(
     sim_duration: int,
     input_gain_coeff: float,
     calcium_response_lead_ms: int,
+    calcium_tau_s: float,
+    smoothing_window_s: float,
 ) -> np.ndarray:
     data = pd.read_excel(excel_path, header=0, sheet_name=sheet_name)
     time_points = data["Time"].values
@@ -64,9 +66,11 @@ def _prepare_rgc_inputs_cached(
     dt_data = float(np.median(np.diff(time_points)))
     spike_trains = np.zeros_like(calcium_signals)
     for i in range(6):
-        spike_trains[:, i] = simple_deconvolution(calcium_signals[:, i], tau=0.5, dt=dt_data)
+        spike_trains[:, i] = simple_deconvolution(
+            calcium_signals[:, i], tau=calcium_tau_s, dt=dt_data
+        )
 
-    sigma = max(0.1 / dt_data, 1.0)
+    sigma = max(smoothing_window_s / dt_data, 1.0)
     firing_rates = np.zeros_like(spike_trains)
     for i in range(6):
         firing_rates[:, i] = gaussian_filter1d(spike_trains[:, i], sigma=sigma)
@@ -97,6 +101,8 @@ def prepare_rgc_inputs(
     sim_duration: int,
     input_gain_coeff: float = DEFAULT_INPUT_GAIN,
     calcium_response_lead_ms: int = 0,
+    calcium_tau_s: float = 0.5,
+    smoothing_window_s: float = 0.1,
 ) -> tuple[object, object, object, object, object, object]:
     rgc_inputs = _prepare_rgc_inputs_cached(
         str(excel_path.resolve()),
@@ -105,6 +111,8 @@ def prepare_rgc_inputs(
         sim_duration,
         input_gain_coeff,
         calcium_response_lead_ms,
+        calcium_tau_s,
+        smoothing_window_s,
     )
     rgc_inputs_bm = bm.array(rgc_inputs)
     return tuple(rgc_inputs_bm[:, i] for i in range(6))  # type: ignore[return-value]
@@ -145,6 +153,11 @@ class WholeOT(bp.DynSysGroup):
         *,
         method: str = "exp_auto",
         threshold_profile: str = "baseline",
+        five_ht_modulation_strength: float = 1.0,
+        excitatory_weight: float = 0.6,
+        inhibitory_weight: float = -6.7,
+        excitatory_tau_ms: float = 5.0,
+        inhibitory_tau_ms: float = 10.0,
     ):
         super().__init__()
         self.neuron_types = neuron_types
@@ -163,7 +176,9 @@ class WholeOT(bp.DynSysGroup):
 
         for ntype in neuron_types:
             pars = dict(base_pars)
-            pars["V_th"] = threshold_for_population(ntype, threshold_profile)
+            pars["V_th"] = scaled_threshold_for_population(
+                ntype, threshold_profile, five_ht_modulation_strength
+            )
             neuron_group = bp.dyn.LifRef(int(neuron_numbers[ntype]), **pars)
             setattr(self, ntype, neuron_group)
             self.neurons[ntype] = neuron_group
@@ -174,11 +189,11 @@ class WholeOT(bp.DynSysGroup):
                 if prob <= 0:
                     continue
 
-                g_max = 0.6
-                tau = 5.0
+                g_max = excitatory_weight
+                tau = excitatory_tau_ms
                 if src_type.startswith("I") or "I_" in src_type:
-                    tau = 10.0
-                    g_max = -6.7
+                    tau = inhibitory_tau_ms
+                    g_max = inhibitory_weight
 
                 syn_name = f"{src_type}_to_{tar_type}"
                 synapse = Exponential(
@@ -238,6 +253,14 @@ def run_spike_simulation(
     calcium_response_lead_ms: int = 0,
     seed: int | None = None,
     threshold_profile: str = "baseline",
+    input_gain_coeff: float = DEFAULT_INPUT_GAIN,
+    calcium_tau_s: float = 0.5,
+    smoothing_window_s: float = 0.1,
+    excitatory_weight: float = 0.6,
+    inhibitory_weight: float = -6.7,
+    excitatory_tau_ms: float = 5.0,
+    inhibitory_tau_ms: float = 10.0,
+    five_ht_modulation_strength: float = 1.0,
 ) -> tuple[object, object, float]:
     set_random_seed(seed)
     neuron_types, neuron_numbers = load_neuron_config(neuron_number_csv)
@@ -247,7 +270,10 @@ def run_spike_simulation(
         sheet_name=input_sheet,
         dt_sim=dt_sim,
         sim_duration=sim_duration,
+        input_gain_coeff=input_gain_coeff,
         calcium_response_lead_ms=calcium_response_lead_ms,
+        calcium_tau_s=calcium_tau_s,
+        smoothing_window_s=smoothing_window_s,
     )
 
     net = WholeOT(
@@ -255,6 +281,11 @@ def run_spike_simulation(
         neuron_numbers,
         conn_matrix,
         threshold_profile=threshold_profile,
+        five_ht_modulation_strength=five_ht_modulation_strength,
+        excitatory_weight=excitatory_weight,
+        inhibitory_weight=inhibitory_weight,
+        excitatory_tau_ms=excitatory_tau_ms,
+        inhibitory_tau_ms=inhibitory_tau_ms,
     )
 
     def run_net(t, inp1, inp2, inp3, inp4, inp5, inp6):
@@ -275,6 +306,7 @@ def run_accuracy_task(
     input_excel: Path,
     stimulus: Literal["looming", "smd"],
     seed: int | None = None,
+    **model_parameters: float,
 ) -> dict[str, float]:
     tpn_o_spike, tpn_e_spike, dt_sim = run_spike_simulation(
         neuron_number_csv=neuron_number_csv,
@@ -285,6 +317,7 @@ def run_accuracy_task(
         dt_sim=DEFAULT_DT_SIM,
         calcium_response_lead_ms=0,
         seed=seed,
+        **model_parameters,
     )
     rate1 = bp.measure.firing_rate(tpn_e_spike, width=1000.0)
     rate2 = bp.measure.firing_rate(tpn_o_spike, width=1000.0)
@@ -317,6 +350,7 @@ def run_snr_task(
     input_excel: Path,
     seed: int | None = None,
     noise_floor_auc: float = 1.0,
+    **model_parameters: float,
 ) -> dict[str, float]:
     tpn_o_spike, tpn_e_spike, dt_sim = run_spike_simulation(
         neuron_number_csv=neuron_number_csv,
@@ -327,6 +361,7 @@ def run_snr_task(
         dt_sim=DEFAULT_DT_SIM,
         calcium_response_lead_ms=2000,
         seed=seed,
+        **model_parameters,
     )
     rate1 = bp.measure.firing_rate(tpn_e_spike, width=1000.0)
     rate2 = bp.measure.firing_rate(tpn_o_spike, width=1000.0)
@@ -373,6 +408,7 @@ def run_five_ht_task(
     input_sheet: str = "Sheet1",
     threshold_profile: str,
     seed: int | None = None,
+    **model_parameters: float,
 ) -> dict[str, float]:
     """Run the Figure 4/S6 BMD task with an explicit categorical 5-HT profile."""
     tpn_o_spike, tpn_e_spike, dt_sim = run_spike_simulation(
@@ -386,6 +422,7 @@ def run_five_ht_task(
         calcium_response_lead_ms=0,
         seed=seed,
         threshold_profile=threshold_profile,
+        **model_parameters,
     )
     rate_e = bp.measure.firing_rate(tpn_e_spike, width=1000.0)
     rate_o = bp.measure.firing_rate(tpn_o_spike, width=1000.0)

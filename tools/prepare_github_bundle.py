@@ -15,12 +15,31 @@ FILES_TO_COPY = [
     "MANUSCRIPT_PANEL_MAP.md",
     "tools/notebook_smoke_runner.py",
     "tools/annotate_main_notebooks.py",
+    "tools/audit_ablation_confounders.py",
+    "tools/audit_snr_helper_alignment.py",
+    "tools/five_ht_conventions.py",
+    "tools/generate_connectivity_controls.py",
+    "tools/generate_figure3_ablation_recovery.py",
     "tools/generate_manuscript_assets.py",
+    "tools/generate_matched_ablation_controls.py",
     "tools/prepare_github_bundle.py",
+    "tools/prepare_threshold_rewiring_controls.py",
     "tools/public_model_utils.py",
+    "tools/run_connectivity_task_controls.py",
+    "tools/run_connectivity_task_replicates.py",
     "tools/run_default_replays.py",
+    "tools/run_figure3_recovered_ablation_replicates.py",
+    "tools/run_full44_morphotype_snn_screen.py",
+    "tools/run_matched_ablation_task_controls.py",
+    "tools/run_matched_ablation_task_replicates.py",
+    "tools/run_parameter_sensitivity_replicates.py",
     "tools/run_release_examples.py",
+    "tools/run_reviewer_controls.py",
+    "tools/run_threshold_rewiring_task_replicates.py",
+    "tools/snn_tasks.py",
+    "tools/statistical_reporting.py",
     "tools/validate_manuscript_assets.py",
+    "reviewer_controls/README.md",
     "Figure1/Figure1_TwoPathway.ipynb",
     "Figure1/local_connection_prob.csv",
     "Figure2/Figure2_Simulation_WholeOT_L.ipynb",
@@ -71,7 +90,11 @@ FILES_TO_COPY = [
     "Figure5/results/README.md",
 ]
 
-DIRS_TO_COPY: list[str] = []
+DIRS_TO_COPY = [
+    "reviewer_controls/example_results",
+    "reviewer_controls/source_inputs",
+    "reviewer_controls/tests",
+]
 
 
 def strip_notebook_outputs(path: Path) -> None:
@@ -99,7 +122,7 @@ def copy_dir(rel_path: str) -> None:
     dst = BUNDLE_ROOT / rel_path
     if dst.exists():
         shutil.rmtree(dst)
-    shutil.copytree(src, dst)
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 
 
 def write_bundle_readme() -> None:
@@ -139,7 +162,15 @@ def write_gitignore() -> None:
         "*.svg\n"
         "*.swc\n"
         "*_exec_*.ipynb\n"
-        "*.log\n",
+        "*.log\n"
+        "reviewer_controls/*\n"
+        "!reviewer_controls/README.md\n"
+        "!reviewer_controls/example_results/\n"
+        "!reviewer_controls/example_results/**\n"
+        "!reviewer_controls/source_inputs/\n"
+        "!reviewer_controls/source_inputs/**\n"
+        "!reviewer_controls/tests/\n"
+        "!reviewer_controls/tests/**\n",
         encoding="utf-8",
     )
 

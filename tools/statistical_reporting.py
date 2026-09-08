@@ -94,6 +94,26 @@ def holm_adjust(pvalues: Iterable[float]) -> list[float]:
     return adjusted.tolist()
 
 
+def benjamini_hochberg_adjust(pvalues: Iterable[float]) -> list[float]:
+    """Return monotone Benjamini-Hochberg FDR-adjusted P values."""
+    values = np.asarray(list(pvalues), dtype=float)
+    adjusted = np.full(values.shape, np.nan, dtype=float)
+    finite_indices = np.flatnonzero(np.isfinite(values))
+    if finite_indices.size == 0:
+        return adjusted.tolist()
+
+    order = finite_indices[np.argsort(values[finite_indices])]
+    running_min = 1.0
+    m = len(order)
+    for reverse_rank in range(m - 1, -1, -1):
+        index = order[reverse_rank]
+        rank = reverse_rank + 1
+        candidate = min(1.0, float(values[index]) * m / rank)
+        running_min = min(running_min, candidate)
+        adjusted[index] = running_min
+    return adjusted.tolist()
+
+
 def significance_label(pvalue: float) -> str:
     if not np.isfinite(pvalue):
         return "not_estimable"

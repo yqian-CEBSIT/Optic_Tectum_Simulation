@@ -37,7 +37,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--controls",
         nargs="+",
-        default=["original", "weight_shuffle", "degree_preserving_shuffle", "er_density", "ba_scale_free"],
+        default=[
+            "original",
+            "weight_shuffle_dynamics_matched",
+            "degree_preserving_shuffle_dynamics_matched",
+            "er_density_dynamics_matched",
+            "ba_scale_free_dynamics_matched",
+        ],
     )
     parser.add_argument(
         "--tasks",
@@ -49,6 +55,8 @@ def parse_args() -> argparse.Namespace:
             "fig3_looming_snr005",
             "fig3_smd_snr0",
             "fig3_smd_snr005",
+            "fig4_bmd10_dl_preference",
+            "fig4_bmd10_sl_preference",
         ],
     )
     parser.add_argument("--engine", choices=("module", "notebook"), default="module")
@@ -193,6 +201,7 @@ def generator_command_for_seed(args: argparse.Namespace, seed: int, seed_dir: Pa
         str(seed_dir / "control_matrices"),
         "--seed",
         str(seed),
+        "--include-dynamics-matched",
     ]
 
 
@@ -264,25 +273,44 @@ def collect_replicates(output_dir: Path) -> pd.DataFrame:
 
 def append_dual_task_metrics(replicates: pd.DataFrame) -> pd.DataFrame:
     required = {"fig2_looming_accuracy", "fig2_smd_accuracy"}
-    if replicates.empty or not required.issubset(set(replicates["task"])):
+    if replicates.empty:
         return replicates
-    source = replicates[replicates["task"].isin(required)].copy()
-    pivot = source.pivot_table(index=["seed", "control"], columns="task", values="target_value", aggfunc="first")
-    pivot = pivot.dropna(subset=sorted(required)).reset_index()
     rows: list[dict[str, object]] = []
-    for _, row in pivot.iterrows():
-        values = [float(row[task]) for task in sorted(required)]
-        for task, value in (
-            ("dual_task_mean_accuracy", float(np.mean(values))),
-            ("dual_task_min_accuracy", float(np.min(values))),
-        ):
+    if required.issubset(set(replicates["task"])):
+        source = replicates[replicates["task"].isin(required)].copy()
+        pivot = source.pivot_table(index=["seed", "control"], columns="task", values="target_value", aggfunc="first")
+        pivot = pivot.dropna(subset=sorted(required)).reset_index()
+        for _, row in pivot.iterrows():
+            values = [float(row[task]) for task in sorted(required)]
+            for task, value in (
+                ("dual_task_mean_accuracy", float(np.mean(values))),
+                ("dual_task_min_accuracy", float(np.min(values))),
+            ):
+                rows.append(
+                    {
+                        "seed": int(row["seed"]),
+                        "control": row["control"],
+                        "task": task,
+                        "target_metric": "accuracy",
+                        "target_value": value,
+                        "engine": "derived_from_two_direct_task_outputs",
+                    }
+                )
+    flexibility_tasks = {"fig4_bmd10_dl_preference", "fig4_bmd10_sl_preference"}
+    if flexibility_tasks.issubset(set(replicates["task"])):
+        source = replicates[replicates["task"].isin(flexibility_tasks)].copy()
+        pivot = source.pivot_table(index=["seed", "control"], columns="task", values="target_value", aggfunc="first")
+        pivot = pivot.dropna(subset=sorted(flexibility_tasks)).reset_index()
+        for _, row in pivot.iterrows():
             rows.append(
                 {
                     "seed": int(row["seed"]),
                     "control": row["control"],
-                    "task": task,
-                    "target_metric": "accuracy",
-                    "target_value": value,
+                    "task": "fig4_bmd10_modulation_span",
+                    "target_metric": "preference_index_span",
+                    "target_value": float(
+                        row["fig4_bmd10_dl_preference"] - row["fig4_bmd10_sl_preference"]
+                    ),
                     "engine": "derived_from_two_direct_task_outputs",
                 }
             )
@@ -326,7 +354,11 @@ def summarize_stats(replicates: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFram
                         else (
                             "connectivity_snr_endpoints"
                             if task.startswith("fig3_")
-                            else "dual_task_sensitivity"
+                            else (
+                                "connectivity_flexibility_endpoints"
+                                if task.startswith("fig4_")
+                                else "dual_task_sensitivity"
+                            )
                         )
                     ),
                     "control": control,
@@ -395,6 +427,7 @@ def main() -> None:
         "multiple_testing_families": {
             "primary_direct_task_accuracy": "2 direct tasks x 4 controls",
             "connectivity_snr_endpoints": "4 predeclared SNR tasks x 4 controls",
+            "connectivity_flexibility_endpoints": "2 BMD preference tasks plus their derived span x 4 controls",
             "dual_task_sensitivity": "2 derived dual-task metrics x 4 controls",
         },
         "pairing": (

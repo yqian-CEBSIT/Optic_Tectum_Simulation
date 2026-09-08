@@ -5,11 +5,19 @@ import hashlib
 import json
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from statistical_reporting import (
+    benjamini_hochberg_adjust,
+    exact_paired_wilcoxon,
+    holm_adjust,
+    significance_label,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,14 +36,22 @@ def parse_args() -> argparse.Namespace:
         description="Run full SNN tasks for 1/2/4 um thresholds and graded 2 um rewiring."
     )
     parser.add_argument("--python", type=Path, default=Path(sys.executable))
-    parser.add_argument("--threshold-1", type=Path, required=True)
-    parser.add_argument("--threshold-4", type=Path, required=True)
+    parser.add_argument(
+        "--threshold-1",
+        type=Path,
+        default=ROOT / "reviewer_controls" / "source_inputs" / "threshold_1um_tin.csv",
+    )
+    parser.add_argument(
+        "--threshold-4",
+        type=Path,
+        default=ROOT / "reviewer_controls" / "source_inputs" / "threshold_4um_tin.csv",
+    )
     parser.add_argument(
         "--base-connections",
         type=Path,
         default=ROOT / "Figure2" / "neuron_connections_whole.csv",
     )
-    parser.add_argument("--seeds", type=int, nargs="+", default=[1])
+    parser.add_argument("--seeds", type=int, nargs="+", default=list(range(1, 16)))
     parser.add_argument("--fractions", type=float, nargs="+", default=[0.01, 0.02, 0.05, 0.10])
     parser.add_argument("--tasks", nargs="+", default=DEFAULT_TASKS)
     parser.add_argument(
@@ -44,8 +60,19 @@ def parse_args() -> argparse.Namespace:
         default=ROOT / "reviewer_controls" / "threshold_rewiring_snn",
     )
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument(
+        "--jobs",
+        type=int,
+        default=1,
+        help="Number of seed-level subprocess pipelines to run concurrently.",
+    )
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--summarize-only", action="store_true")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Write the 15-seed run plan without generating matrices or launching SNN tasks.",
+    )
     return parser.parse_args()
 
 
@@ -154,15 +181,96 @@ def validate_seed_results(seed_dir: Path, tasks: list[str], controls: list[str])
         raise RuntimeError(f"{seed_dir} has missing or failed expected results: {failures}")
 
 
-def run_seed(args: argparse.Namespace, output_dir: Path, seed: int) -> None:
+def run_seed(args: argparse.Namespace, output_dir: Path, seed: int) -> int:
     seed_dir = output_dir / f"seed_{seed:03d}"
     subprocess.run(prepare_command(args, seed, seed_dir), check=True)
     if args.prepare_only:
-        return
+        return seed
     for task in args.tasks:
         subprocess.run(runner_command(args, seed, seed_dir, [task]), check=True)
     subprocess.run(runner_command(args, seed, seed_dir, args.tasks), check=True)
     validate_seed_results(seed_dir, args.tasks, controls_for_fractions(args.fractions))
+    return seed
+
+
+def endpoint_family(task: str) -> str:
+    if task in {"fig2_looming_accuracy", "fig2_smd_accuracy"}:
+        return "primary_direct_accuracy"
+    if task.startswith("fig3_"):
+        return "secondary_snr"
+    return "derived_dual_task"
+
+
+def paired_statistics(results: pd.DataFrame) -> pd.DataFrame:
+    """Compare every threshold/rewiring condition with 2 um within SNN seed."""
+    if results.empty:
+        return pd.DataFrame()
+
+    rows: list[dict[str, object]] = []
+    for task, task_frame in results.groupby("task"):
+        baseline = (
+            task_frame[task_frame["condition"] == "threshold_2um"]
+            .set_index("replicate_seed")["target_value"]
+        )
+        for condition, condition_frame in task_frame.groupby("condition"):
+            if condition == "threshold_2um":
+                continue
+            values = condition_frame.set_index("replicate_seed")["target_value"]
+            paired = pd.concat(
+                [
+                    pd.to_numeric(values, errors="coerce").rename("condition_value"),
+                    pd.to_numeric(baseline, errors="coerce").rename("threshold_2um_value"),
+                ],
+                axis=1,
+                join="inner",
+            ).dropna()
+            result = (
+                exact_paired_wilcoxon(
+                    paired["condition_value"], paired["threshold_2um_value"]
+                )
+                if len(paired) >= 2
+                else None
+            )
+            differences = paired["condition_value"] - paired["threshold_2um_value"]
+            comparison_kind = (
+                "threshold_discretization"
+                if str(condition).startswith("threshold_")
+                else "graded_rewiring"
+            )
+            rows.append(
+                {
+                    "task": task,
+                    "target_metric": condition_frame.iloc[0].get("target_metric"),
+                    "condition": condition,
+                    "comparison": f"{condition} vs threshold_2um",
+                    "comparison_kind": comparison_kind,
+                    "statistical_family": f"{endpoint_family(str(task))}__{comparison_kind}",
+                    "n_paired_seeds": int(len(paired)),
+                    "n_nonzero_differences": result.n_nonzero if result else 0,
+                    "mean_paired_delta": float(differences.mean()) if len(paired) else np.nan,
+                    "median_paired_delta": float(differences.median()) if len(paired) else np.nan,
+                    "wilcoxon_statistic": result.statistic if result else np.nan,
+                    "wilcoxon_exact_pvalue": result.pvalue if result else np.nan,
+                    "minimum_attainable_two_sided_p": (
+                        result.min_attainable_two_sided_p if result else np.nan
+                    ),
+                    "wilcoxon_method": result.method if result else "not_run",
+                    "status": "ready" if result else "needs_at_least_two_completed_seeds",
+                }
+            )
+
+    stats = pd.DataFrame(rows)
+    if stats.empty:
+        return stats
+    stats["pvalue_holm"] = np.nan
+    stats["qvalue_bh"] = np.nan
+    for _, indexes in stats.groupby("statistical_family").groups.items():
+        pvalues = stats.loc[indexes, "wilcoxon_exact_pvalue"]
+        stats.loc[indexes, "pvalue_holm"] = holm_adjust(pvalues)
+        stats.loc[indexes, "qvalue_bh"] = benjamini_hochberg_adjust(pvalues)
+    stats["significance_holm"] = stats["pvalue_holm"].map(significance_label)
+    stats["significance_fdr"] = stats["qvalue_bh"].map(significance_label)
+    return stats
 
 
 def collect_results(args: argparse.Namespace, output_dir: Path) -> pd.DataFrame:
@@ -255,18 +363,29 @@ def summarize(args: argparse.Namespace, output_dir: Path) -> None:
     relative_summary.to_csv(
         output_dir / "threshold_rewiring_snn_relative_summary.csv", index=False
     )
+    paired_statistics(results).to_csv(
+        output_dir / "threshold_rewiring_snn_paired_stats.csv", index=False
+    )
 
     metadata = {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "python": str(args.python.resolve()),
         "python_sha256": file_sha256(args.python.resolve()),
         "seeds": args.seeds,
+        "completed_seeds": sorted(
+            int(value) for value in results["replicate_seed"].dropna().unique()
+        ),
+        "jobs": args.jobs,
         "tasks": args.tasks,
         "fractions": sorted(set(args.fractions)),
         "snr_noise_floor_auc": 1.0,
         "comparison_design": (
             "1/4 um replace only the TIN recurrent block; 2 um rewiring preserves each source "
             "row's probability multiset and all non-TIN edges."
+        ),
+        "statistical_test": (
+            "two-sided exact paired Wilcoxon across independent SNN seeds, with Holm FWER "
+            "and Benjamini-Hochberg FDR correction within endpoint-by-control families"
         ),
         "runner_sha256": file_sha256(ROOT / "tools" / "run_connectivity_task_controls.py"),
         "task_module_sha256": file_sha256(ROOT / "tools" / "snn_tasks.py"),
@@ -279,9 +398,18 @@ def main() -> None:
     args = parse_args()
     output_dir = args.output_dir.resolve()
     write_plan(args, output_dir)
+    if args.dry_run:
+        print(f"Dry run only; wrote 15-seed-capable plan to {output_dir / 'run_plan.csv'}")
+        return
     if not args.summarize_only:
-        for seed in args.seeds:
-            run_seed(args, output_dir, seed)
+        jobs = max(1, min(args.jobs, len(args.seeds)))
+        if jobs == 1:
+            for seed in args.seeds:
+                run_seed(args, output_dir, seed)
+        else:
+            with ThreadPoolExecutor(max_workers=jobs) as executor:
+                for seed in executor.map(lambda value: run_seed(args, output_dir, value), args.seeds):
+                    print(f"Completed seed {seed}", flush=True)
     summarize(args, output_dir)
     print(f"Wrote threshold/rewiring SNN outputs to {output_dir}")
 

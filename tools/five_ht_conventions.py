@@ -44,6 +44,16 @@ def threshold_for_population(population: str, profile: str) -> float:
     return BASELINE_THRESHOLD_MV
 
 
+def scaled_threshold_for_population(
+    population: str, profile: str, modulation_strength: float = 1.0
+) -> float:
+    """Scale the profile's threshold shift around the -50 mV baseline."""
+    if modulation_strength < 0:
+        raise ValueError("5-HT modulation strength must be non-negative.")
+    target = threshold_for_population(population, profile)
+    return BASELINE_THRESHOLD_MV + modulation_strength * (target - BASELINE_THRESHOLD_MV)
+
+
 def expand_threshold_profile(populations: Iterable[str], profile: str) -> list[dict[str, object]]:
     return [
         {"profile": profile, "population": population, "threshold_mV": threshold_for_population(population, profile)}

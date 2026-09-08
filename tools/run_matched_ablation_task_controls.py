@@ -404,9 +404,19 @@ def main() -> None:
             )
         inference["significance_holm"] = inference["pvalue_holm"].map(significance_label)
     inference.to_csv(output_dir / "matched_ablation_inference.csv", index=False)
+    generation_seeds = (
+        sorted(
+            int(value)
+            for value in pd.to_numeric(
+                completed.get("matrix_generation_seed", pd.Series(dtype=float)), errors="coerce"
+            ).dropna().unique()
+        )
+        if not completed.empty
+        else []
+    )
     metadata = {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "matrix_generation_seed": 1,
+        "matrix_generation_seeds": generation_seeds,
         "snn_seed": args.seed,
         "jobs": jobs,
         "max_tasks_per_worker": args.max_tasks_per_worker,

@@ -20,6 +20,7 @@ sys.path.insert(0, str(TOOLS_DIR))
 
 from generate_figure3_ablation_recovery import ablate, validate_ablation  # noqa: E402
 from snn_tasks import run_snr_task  # noqa: E402
+from statistical_reporting import benjamini_hochberg_adjust, exact_paired_wilcoxon  # noqa: E402
 
 
 NOISE_INPUTS = {
@@ -222,8 +223,106 @@ def summarize_results(output_dir: Path, results: list[dict[str, object]], labels
     paired["target_snr_loss_fraction"] = 1.0 - paired["target_snr_fold_vs_original"]
     paired.to_csv(output_dir / "full44_morphotype_screen_paired.csv", index=False)
 
+    # Noise levels are repeated measurements within a seed.  Summarize them
+    # separately and average within seed before inference so the two noise
+    # conditions are not counted as independent simulation replicates.
+    by_noise_rows: list[dict[str, object]] = []
+    for (stimulus, noise_level, label), group in paired.groupby(
+        ["stimulus", "noise_level", "ablated_label"], sort=True
+    ):
+        losses = group["target_snr_loss_fraction"].to_numpy(dtype=float)
+        test = exact_paired_wilcoxon(losses, np.zeros_like(losses))
+        sd = float(np.std(losses, ddof=1)) if len(losses) > 1 else np.nan
+        sem = sd / np.sqrt(len(losses)) if len(losses) > 1 else np.nan
+        by_noise_rows.append(
+            {
+                "stimulus": stimulus,
+                "noise_level": noise_level,
+                "ablated_label": label,
+                "seed_n": int(group["seed"].nunique()),
+                "mean_loss_fraction": float(np.mean(losses)),
+                "median_loss_fraction": float(np.median(losses)),
+                "std_loss_fraction": sd,
+                "sem_loss_fraction": sem,
+                "ci95_loss_fraction": 1.96 * sem if np.isfinite(sem) else np.nan,
+                "p_value_vs_zero": test.pvalue,
+                "n_nonzero_differences": test.n_nonzero,
+                "wilcoxon_method": test.method,
+                "positive_loss_fraction": float(np.mean(losses > 0)),
+            }
+        )
+    by_noise = pd.DataFrame(by_noise_rows)
+    by_noise["q_value_bh"] = np.nan
+    for _, indexes in by_noise.groupby(["stimulus", "noise_level"]).groups.items():
+        by_noise.loc[indexes, "q_value_bh"] = benjamini_hochberg_adjust(
+            by_noise.loc[indexes, "p_value_vs_zero"]
+        )
+    by_noise.to_csv(output_dir / "full44_morphotype_screen_summary_by_noise.csv", index=False)
+
+    seed_average = (
+        paired.groupby(["stimulus", "ablated_label", "seed"], as_index=False)
+        .agg(
+            target_snr_loss_fraction=("target_snr_loss_fraction", "mean"),
+            target_snr_fold_vs_original=("target_snr_fold_vs_original", "mean"),
+            noise_level_count=("noise_level", "nunique"),
+        )
+    )
+    seed_average.to_csv(output_dir / "full44_morphotype_screen_seed_averaged.csv", index=False)
+
+    independent_rows: list[dict[str, object]] = []
+    for (stimulus, label), group in seed_average.groupby(["stimulus", "ablated_label"], sort=True):
+        losses = group["target_snr_loss_fraction"].to_numpy(dtype=float)
+        test = exact_paired_wilcoxon(losses, np.zeros_like(losses))
+        sd = float(np.std(losses, ddof=1)) if len(losses) > 1 else np.nan
+        sem = sd / np.sqrt(len(losses)) if len(losses) > 1 else np.nan
+        independent_rows.append(
+            {
+                "stimulus": stimulus,
+                "ablated_label": label,
+                "seed_n": int(group["seed"].nunique()),
+                "noise_levels_per_seed": int(group["noise_level_count"].min()),
+                "mean_loss_fraction": float(np.mean(losses)),
+                "median_loss_fraction": float(np.median(losses)),
+                "std_loss_fraction": sd,
+                "sem_loss_fraction": sem,
+                "ci95_loss_fraction": 1.96 * sem if np.isfinite(sem) else np.nan,
+                "p_value_vs_zero": test.pvalue,
+                "n_nonzero_differences": test.n_nonzero,
+                "wilcoxon_method": test.method,
+                "positive_loss_fraction": float(np.mean(losses > 0)),
+            }
+        )
+    independent = pd.DataFrame(independent_rows)
+    independent["q_value_bh"] = np.nan
+    for _, indexes in independent.groupby("stimulus").groups.items():
+        independent.loc[indexes, "q_value_bh"] = benjamini_hochberg_adjust(
+            independent.loc[indexes, "p_value_vs_zero"]
+        )
+    independent.to_csv(
+        output_dir / "full44_morphotype_screen_summary_independent_seeds.csv", index=False
+    )
+
+    ranked_seeds = seed_average.copy()
+    ranked_seeds["rank_largest_snr_loss"] = ranked_seeds.groupby(["stimulus", "seed"])[
+        "target_snr_loss_fraction"
+    ].rank(method="average", ascending=False)
+    rank_stability = (
+        ranked_seeds.groupby(["stimulus", "ablated_label"], as_index=False)
+        .agg(
+            seed_n=("seed", "nunique"),
+            median_rank=("rank_largest_snr_loss", "median"),
+            rank_q25=("rank_largest_snr_loss", lambda values: float(np.quantile(values, 0.25))),
+            rank_q75=("rank_largest_snr_loss", lambda values: float(np.quantile(values, 0.75))),
+            top4_frequency=("rank_largest_snr_loss", lambda values: float(np.mean(values <= 4))),
+            top10_frequency=("rank_largest_snr_loss", lambda values: float(np.mean(values <= 10))),
+        )
+        .sort_values(["stimulus", "median_rank", "ablated_label"])
+    )
+    ranked_seeds.to_csv(output_dir / "full44_morphotype_screen_ranks_by_seed.csv", index=False)
+    rank_stability.to_csv(output_dir / "full44_morphotype_screen_rank_stability.csv", index=False)
+
     ranking = (
-        paired.groupby(["stimulus", "ablated_label"])["target_snr_fold_vs_original"]
+        seed_average.groupby(["stimulus", "ablated_label"])["target_snr_fold_vs_original"]
         .agg(["count", "mean", "std"])
         .reset_index()
         .sort_values(["stimulus", "mean", "ablated_label"])
@@ -240,6 +339,11 @@ def summarize_results(output_dir: Path, results: list[dict[str, object]], labels
         "n_labels": len(labels),
         "ranking_rule": "lowest target_snr_fold_vs_original has largest SNR loss",
         "paired_outputs": "full44_morphotype_screen_paired.csv",
+        "independent_unit": "SNN seed; noise levels are repeated measurements within seed",
+        "primary_inference": "full44_morphotype_screen_summary_independent_seeds.csv",
+        "per_noise_inference": "full44_morphotype_screen_summary_by_noise.csv",
+        "rank_stability": "full44_morphotype_screen_rank_stability.csv",
+        "multiple_testing": "Benjamini-Hochberg FDR within each stimulus and noise stratum",
     }
     (output_dir / "full44_morphotype_screen_metadata.json").write_text(
         json.dumps(metadata, indent=2), encoding="utf-8"

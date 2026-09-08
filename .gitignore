@@ -16,6 +16,8 @@ reviewer_controls/*
 !reviewer_controls/README.md
 !reviewer_controls/example_results/
 !reviewer_controls/example_results/**
+!reviewer_controls/source_inputs/
+!reviewer_controls/source_inputs/**
 !reviewer_controls/tests/
 !reviewer_controls/tests/**
 reviewer_controls/tests/__pycache__/

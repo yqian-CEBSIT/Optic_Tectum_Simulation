@@ -28,7 +28,8 @@ This repository is organized around the main figure-level workflows. The code is
   - `tools/run_release_examples.py` runs a checked release-output suite with deterministic seeds and writes a compact set of example tables into the same results folders.
 - `reviewer_controls`
   - Consolidated revision-stage connectivity and ablation controls.
-  - Includes compact, path-free summaries for the 15-seed full-44 TIN screen, the 15-seed high-degree/critical-TIN comparison, and the 3-seed threshold/rewiring rerun.
+  - Includes compact, path-free summaries for the 15-seed full-44 TIN screen, the 15-seed high-degree/critical-TIN comparison, and the 3-seed threshold/rewiring rerun, together with the released 1/4 micrometre threshold inputs.
+  - Provides resumable 15-seed runners for threshold/rewiring, seed-matched critical-lesion controls, dynamics-matched network controls, and one-factor-at-a-time parameter sensitivity.
   - See `reviewer_controls/README.md` for scope, caveats, scripts, and rerun commands.
 
 ## Recommended entry points

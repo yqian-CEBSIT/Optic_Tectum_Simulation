@@ -29,6 +29,8 @@ class TaskSpec:
     target_metric: str
     module_runner: str
     stimulus: str | None = None
+    input_sheet: str = "Sheet1"
+    threshold_profile: str = "baseline"
 
 
 TASKS: dict[str, TaskSpec] = {
@@ -129,6 +131,30 @@ TASKS: dict[str, TaskSpec] = {
         ),
         target_metric="tpn_o_snr",
         module_runner="snr",
+    ),
+    "fig4_bmd10_dl_preference": TaskSpec(
+        name="fig4_bmd10_dl_preference",
+        notebook=ROOT / "Figure4" / "F4_BD_Total.ipynb",
+        source_dir=ROOT / "Figure4",
+        cells="",
+        required_inputs=("neuron_number.csv", "BD_10.xlsx"),
+        summaries=("preference_index=preference_index",),
+        target_metric="preference_index",
+        module_runner="five_ht",
+        input_sheet="Sheet1",
+        threshold_profile="DL_5HT_activation",
+    ),
+    "fig4_bmd10_sl_preference": TaskSpec(
+        name="fig4_bmd10_sl_preference",
+        notebook=ROOT / "Figure4" / "F4_BD_Total.ipynb",
+        source_dir=ROOT / "Figure4",
+        cells="",
+        required_inputs=("neuron_number.csv", "BD_10.xlsx"),
+        summaries=("preference_index=preference_index",),
+        target_metric="preference_index",
+        module_runner="five_ht",
+        input_sheet="Sheet1",
+        threshold_profile="SL_5HT_activation",
     ),
 }
 
@@ -297,11 +323,20 @@ def run_notebook_task(
         "input_sha256": file_sha256(input_excel),
         "neuron_number_csv": str(neuron_number_csv),
         "neuron_number_sha256": file_sha256(neuron_number_csv),
+        "matrix_sha256": file_sha256(matrix_path),
         "source_notebook": str(task.notebook.resolve()),
     }
     if result_json.exists() and not overwrite:
         cached = json.loads(result_json.read_text(encoding="utf-8"))
-        if cached.get("returncode") == 0:
+        if (
+            cached.get("returncode") == 0
+            and cached.get("task") == task.name
+            and cached.get("control") == control_name
+            and all(
+                cached.get(key) == provenance[key]
+                for key in ("input_sha256", "neuron_number_sha256", "matrix_sha256")
+            )
+        ):
             cached.update(provenance)
             result_json.write_text(json.dumps(cached, indent=2, ensure_ascii=False), encoding="utf-8")
             return cached
@@ -387,11 +422,21 @@ def run_module_task(
         "input_sha256": file_sha256(input_excel),
         "neuron_number_csv": str(neuron_number_csv),
         "neuron_number_sha256": file_sha256(neuron_number_csv),
+        "matrix_sha256": file_sha256(matrix_path),
         "source_notebook": str(task.notebook.resolve()),
     }
     if result_json.exists() and not overwrite:
         cached = json.loads(result_json.read_text(encoding="utf-8"))
-        if cached.get("returncode") == 0:
+        if (
+            cached.get("returncode") == 0
+            and cached.get("task") == task.name
+            and cached.get("control") == control_name
+            and cached.get("seed") == seed
+            and all(
+                cached.get(key) == provenance[key]
+                for key in ("input_sha256", "neuron_number_sha256", "matrix_sha256")
+            )
+        ):
             cached.update(provenance)
             result_json.write_text(json.dumps(cached, indent=2, ensure_ascii=False), encoding="utf-8")
             return cached
@@ -399,7 +444,7 @@ def run_module_task(
     for path in (result_json.parent, stdout_log.parent, stderr_log.parent):
         path.mkdir(parents=True, exist_ok=True)
 
-    from snn_tasks import run_accuracy_task, run_snr_task
+    from snn_tasks import run_accuracy_task, run_five_ht_task, run_snr_task
 
     started = time.monotonic()
     payload: dict[str, object] = {
@@ -412,7 +457,6 @@ def run_module_task(
         "stderr_log": str(stderr_log),
         "engine": "module",
         "seed": seed,
-        "matrix_sha256": file_sha256(matrix_path),
         **provenance,
     }
 
@@ -435,6 +479,15 @@ def run_module_task(
                     input_excel=input_excel,
                     seed=seed,
                     noise_floor_auc=snr_noise_floor_auc,
+                )
+            elif task.module_runner == "five_ht":
+                summaries = run_five_ht_task(
+                    neuron_number_csv=neuron_number_csv,
+                    connection_csv=matrix_path,
+                    input_excel=input_excel,
+                    input_sheet=task.input_sheet,
+                    threshold_profile=task.threshold_profile,
+                    seed=seed,
                 )
             else:
                 raise ValueError(f"Unknown module runner: {task.module_runner}")
@@ -476,6 +529,11 @@ def run_task(
             overwrite,
             seed,
             snr_noise_floor_auc,
+        )
+    if not task.cells.strip():
+        raise ValueError(
+            f"Task {task.name} is module-only because it has no validated notebook cell selection. "
+            "Run it with --engine module."
         )
     return run_notebook_task(
         python_exe,
