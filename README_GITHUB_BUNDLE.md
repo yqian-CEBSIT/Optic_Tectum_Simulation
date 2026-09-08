@@ -18,6 +18,8 @@ This folder is a curated public-facing bundle derived from the local working dir
   - Helper scripts for smoke testing and bundle preparation.
   - `tools/run_default_replays.py` writes default Figure 3 and Figure 5 replay outputs into the repository results folders.
   - `tools/run_release_examples.py` writes a deterministic checked release-output set into the same results folders.
+- `reviewer_controls`
+  - Compact revision-stage result summaries, rerun instructions, and validation tests for connectivity, threshold/rewiring, and TIN-ablation controls.
 
 ## Notes
 

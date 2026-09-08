@@ -12,3 +12,11 @@ Figure3/results/*.csv
 Figure3/results/*.json
 Figure5/results/*.csv
 Figure5/results/*.json
+reviewer_controls/*
+!reviewer_controls/README.md
+!reviewer_controls/example_results/
+!reviewer_controls/example_results/**
+!reviewer_controls/tests/
+!reviewer_controls/tests/**
+reviewer_controls/tests/__pycache__/
+*.pyc

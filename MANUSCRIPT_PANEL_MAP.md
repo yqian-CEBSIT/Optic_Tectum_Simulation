@@ -79,3 +79,11 @@ Figure 6 is a schematic summary model and has no simulation-generation code.
 - Table S1: model parameter ranges described in the manuscript and represented in notebook/script parameter defaults.
 - Table S2: `Figure2/neuron_connections_whole.csv` equivalent values are represented by the canonical connection matrices under `Figure2`, `Figure3`, and `Figure4`.
 - Table S3: `Figure4/serotonergic_connections.csv`
+
+## Revision-stage reviewer controls
+
+- Full 44-TIN single-morphotype Figure 3 screen: `tools/run_full44_morphotype_snn_screen.py`
+- Connectivity randomization and paired-seed runners: `tools/generate_connectivity_controls.py`, `tools/run_connectivity_task_controls.py`, and `tools/run_connectivity_task_replicates.py`
+- Threshold and rewiring controls: `tools/prepare_threshold_rewiring_controls.py` and `tools/run_threshold_rewiring_task_replicates.py`
+- Observed and matched Figure 2 lesion controls: `tools/audit_ablation_confounders.py`, `tools/generate_matched_ablation_controls.py`, and `tools/run_matched_ablation_task_controls.py`
+- Public summary tables and statistical limitations: `reviewer_controls/README.md`
