@@ -1,0 +1,56 @@
+{
+  "created_at_utc": "2026-09-09T08:16:42.886745+00:00",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "completed_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "tasks": [
+    "fig2_looming_accuracy",
+    "fig2_smd_accuracy"
+  ],
+  "critical_sources": [
+    "neuron_connections_whole_cri_L_test",
+    "neuron_connections_whole_cri_S_test"
+  ],
+  "match_families": [
+    "population_outconnectivity",
+    "outweight_outdegree"
+  ],
+  "completed_direct_runs": 120,
+  "failed_direct_runs": 0,
+  "pairing": "Matrix-generation seed equals SNN seed; matched controls are averaged within seed before seed-level paired inference.",
+  "statistical_test": "Two-sided exact paired Wilcoxon across independent seeds with Holm FWER and Benjamini-Hochberg FDR correction across critical-L/S x two match families.",
+  "base_connections": "Figure2/neuron_connections_whole.csv",
+  "base_connections_sha256": "2c5ae5cbe9ddde623766e6a8b29fb4edbd808ca463f49e103997bf1b3c2cd211",
+  "neuron_counts_sha256": "a49019fe009c884ec016a1dc05973aca88cc6578808d97653ed9b7969a6524f9"
+}

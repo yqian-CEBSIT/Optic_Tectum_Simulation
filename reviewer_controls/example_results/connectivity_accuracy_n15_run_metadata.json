@@ -1,0 +1,39 @@
+{
+  "created_at_utc": "2026-09-09T16:52:40.938390+00:00",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "tasks": [
+    "fig2_looming_accuracy",
+    "fig2_smd_accuracy"
+  ],
+  "controls": [
+    "original",
+    "weight_shuffle_dynamics_matched",
+    "degree_preserving_shuffle_dynamics_matched",
+    "er_density_dynamics_matched",
+    "ba_scale_free_dynamics_matched"
+  ],
+  "completed_direct_runs": 150,
+  "failed_direct_runs": 0,
+  "engine": "module",
+  "base_connections": "Figure2/neuron_connections_whole.csv",
+  "base_connections_sha256": "2c5ae5cbe9ddde623766e6a8b29fb4edbd808ca463f49e103997bf1b3c2cd211",
+  "statistical_test": "Paired two-sided exact Wilcoxon signed-rank with Holm correction within prespecified endpoint families.",
+  "pairing": "Generated-control matrix seed equals SNN seed; the biological probability matrix is fixed.",
+  "readout_constraint": "Only the 44 x 44 TIN recurrent block is randomized. RGC inputs and TPN-E/TPN-O anatomical readouts remain fixed."
+}

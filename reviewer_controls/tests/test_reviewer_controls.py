@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -30,6 +31,9 @@ from run_connectivity_task_controls import (  # noqa: E402
     file_sha256,
     run_task,
     run_module_task,
+)
+from run_connectivity_task_replicates import (  # noqa: E402
+    prepopulate_original_snr_results_from_table,
 )
 from run_full44_morphotype_snn_screen import build_matrices  # noqa: E402
 from run_matched_ablation_task_replicates import summarize_losses  # noqa: E402
@@ -174,6 +178,27 @@ class ConnectivityBoundaryTests(unittest.TestCase):
                 seed=1,
                 snr_noise_floor_auc=1.0,
             )
+
+    def test_archived_original_snr_reuse_requires_matching_current_hashes(self) -> None:
+        archive = REPO_ROOT / "reviewer_controls" / "source_inputs" / "archived_original_snr_n15.csv"
+        args = SimpleNamespace(
+            original_snr_table=archive,
+            overwrite=False,
+            controls=["original"],
+            tasks=["fig3_looming_snr0"],
+            seeds=[1],
+            base_connections=REPO_ROOT / "Figure2" / "neuron_connections_whole.csv",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            output_dir = Path(tmp)
+            reused = prepopulate_original_snr_results_from_table(args, output_dir)
+            result_path = output_dir / "seed_001" / "results" / "fig3_looming_snr0__original.json"
+            payload = json.loads(result_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(reused, 1)
+        self.assertEqual(payload["engine"], "validated_reuse_of_archived_direct_figure3_snn_run")
+        self.assertEqual(payload["returncode"], 0)
+        self.assertEqual(payload["matrix_sha256"], file_sha256(args.base_connections))
 
 
 class ModelConventionTests(unittest.TestCase):

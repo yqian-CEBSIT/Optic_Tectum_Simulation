@@ -28,9 +28,9 @@ This repository is organized around the main figure-level workflows. The code is
   - `tools/run_release_examples.py` runs a checked release-output suite with deterministic seeds and writes a compact set of example tables into the same results folders.
 - `reviewer_controls`
   - Consolidated revision-stage connectivity and ablation controls.
-  - Includes compact, path-free summaries for the 15-seed full-44 TIN screen, the 15-seed high-degree/critical-TIN comparison, and the 3-seed threshold/rewiring rerun, together with the released 1/4 micrometre threshold inputs.
-  - Provides resumable 15-seed runners for threshold/rewiring, seed-matched critical-lesion controls, dynamics-matched network controls, and one-factor-at-a-time parameter sensitivity.
-  - See `reviewer_controls/README.md` for scope, caveats, scripts, and rerun commands.
+  - Includes compact, path-free summaries for the completed 15-seed threshold/rewiring, seed-matched lesion, dynamics-matched connectivity accuracy, and dynamics-matched connectivity SNR controls.
+  - Also retains the 15-seed full-44 TIN screen, high-degree/critical-TIN comparison, released 1/4 micrometre threshold inputs, and hash-validated biological SNR baseline archive.
+  - See `reviewer_controls/README.md` for scope, results, caveats, and rerun commands; `reviewer_controls/REVIEWER_GAP_AUDIT.md` maps the final analyses to the remaining manuscript and experimental work.
 
 ## Recommended entry points
 
@@ -54,6 +54,8 @@ This repository is organized around the main figure-level workflows. The code is
   - Scripted replay for the simulation-supported Figure 5 panels.
 - `reviewer_controls/README.md`
   - Entry point for the consolidated reviewer-control code and result summaries.
+- `reviewer_controls/REVIEWER_GAP_AUDIT.md`
+  - Final audit of completed computational controls, manuscript claims that must change, and unresolved wet-lab requests.
 
 ## Reproducibility notes
 

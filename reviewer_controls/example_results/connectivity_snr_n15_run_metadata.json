@@ -1,0 +1,46 @@
+{
+  "created_at_utc": "2026-09-10T04:30:43.802724+00:00",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "tasks": [
+    "fig3_looming_snr0",
+    "fig3_looming_snr005",
+    "fig3_smd_snr0",
+    "fig3_smd_snr005"
+  ],
+  "controls": [
+    "original",
+    "weight_shuffle_dynamics_matched",
+    "degree_preserving_shuffle_dynamics_matched",
+    "er_density_dynamics_matched",
+    "ba_scale_free_dynamics_matched"
+  ],
+  "completed_result_rows": 300,
+  "new_randomized_control_snn_runs": 240,
+  "hash_validated_biological_original_rows": 60,
+  "failed_result_rows": 0,
+  "engine": "module",
+  "base_connections": "Figure2/neuron_connections_whole.csv",
+  "base_connections_sha256": "2c5ae5cbe9ddde623766e6a8b29fb4edbd808ca463f49e103997bf1b3c2cd211",
+  "archived_biological_original_table": "reviewer_controls/source_inputs/archived_original_snr_n15.csv",
+  "reuse_validation": "Biological-original rows were accepted only after the current connection matrix, Figure 3 input workbook, and neuron-number file SHA-256 hashes matched the archive.",
+  "snr_definition": "signal AUC / max(baseline AUC, 1.0 AUC unit)",
+  "statistical_test": "Paired two-sided exact Wilcoxon signed-rank with Holm correction across the 4 SNR endpoints x 4 controls.",
+  "pairing": "Generated-control matrix seed equals SNN seed; the biological probability matrix is fixed.",
+  "readout_constraint": "Only the 44 x 44 TIN recurrent block is randomized. RGC inputs and TPN-E/TPN-O anatomical readouts remain fixed."
+}

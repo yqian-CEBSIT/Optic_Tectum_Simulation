@@ -1,0 +1,56 @@
+{
+  "created_at_utc": "2026-09-08T17:00:14.003331+00:00",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "completed_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "tasks": [
+    "fig2_looming_accuracy",
+    "fig2_smd_accuracy"
+  ],
+  "conditions": [
+    "threshold_1um",
+    "threshold_2um",
+    "threshold_4um",
+    "rewire_1pct",
+    "rewire_2pct",
+    "rewire_5pct",
+    "rewire_10pct"
+  ],
+  "completed_direct_runs": 210,
+  "failed_direct_runs": 0,
+  "comparison_design": "The 1/4 um conditions replace only the TIN recurrent block; rewiring preserves each source row's probability multiset and all non-TIN edges.",
+  "statistical_test": "Two-sided exact paired Wilcoxon across independent SNN seeds, with Holm FWER and Benjamini-Hochberg FDR correction within endpoint-by-control families.",
+  "base_connections": "Figure2/neuron_connections_whole.csv",
+  "base_connections_sha256": "2c5ae5cbe9ddde623766e6a8b29fb4edbd808ca463f49e103997bf1b3c2cd211"
+}

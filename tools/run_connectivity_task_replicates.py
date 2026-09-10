@@ -23,6 +23,12 @@ FIGURE3_REUSE_MAP = {
     "fig3_smd_snr0": ("smd", "noise0p0", "tpn_o_snr"),
     "fig3_smd_snr005": ("smd", "noise0p05", "tpn_o_snr"),
 }
+FIGURE3_INPUT_MAP = {
+    "fig3_looming_snr0": "NLooming0.xlsx",
+    "fig3_looming_snr005": "NLooming005.xlsx",
+    "fig3_smd_snr0": "NSD0.xlsx",
+    "fig3_smd_snr005": "NSD005.xlsx",
+}
 
 
 def parse_args() -> argparse.Namespace:
@@ -66,11 +72,21 @@ def parse_args() -> argparse.Namespace:
         default=ROOT / "Figure2" / "neuron_connections_whole.csv",
     )
     parser.add_argument("--snr-noise-floor-auc", type=float, default=1.0)
-    parser.add_argument(
+    reuse_group = parser.add_mutually_exclusive_group()
+    reuse_group.add_argument(
         "--figure3-snr-dir",
         type=Path,
         default=None,
         help="Optional completed Figure 3 seed run used to hash-validate and reuse biological-original SNR outputs.",
+    )
+    reuse_group.add_argument(
+        "--original-snr-table",
+        type=Path,
+        default=None,
+        help=(
+            "Optional path-free CSV of archived biological-original Figure 3 SNR outputs. "
+            "Rows are reused only when their current input, neuron-config, and matrix hashes match."
+        ),
     )
     parser.add_argument("--timeout-minutes", type=float, default=15.0)
     parser.add_argument(
@@ -149,6 +165,129 @@ def prepopulate_original_snr_results(args: argparse.Namespace, output_dir: Path)
                 "execution_source": "validated_reuse_of_figure3_seed_run",
                 "reused_from_json": str(source),
                 "summaries": {key: source_payload[key] for key in summary_keys},
+            }
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            reused += 1
+    return reused
+
+
+def prepopulate_original_snr_results_from_table(args: argparse.Namespace, output_dir: Path) -> int:
+    if args.original_snr_table is None or args.overwrite or "original" not in args.controls:
+        return 0
+
+    source_path = args.original_snr_table.resolve()
+    source = pd.read_csv(source_path)
+    required_columns = {
+        "task",
+        "seed",
+        "target_metric",
+        "target_value",
+        "matrix_sha256",
+        "input_sha256",
+        "neuron_number_sha256",
+        "archive_source",
+        "archive_source_sha256",
+        "duration_seconds",
+    }
+    missing_columns = sorted(required_columns - set(source.columns))
+    if missing_columns:
+        raise SystemExit(f"Original-SNR table is missing columns: {missing_columns}")
+
+    figure3_dir = ROOT / "Figure3"
+    base_matrix = args.base_connections.resolve()
+    neuron_number = (figure3_dir / "neuron_number.csv").resolve()
+    base_hash = file_sha256(base_matrix)
+    neuron_hash = file_sha256(neuron_number)
+    summary_keys = [
+        "tpn_e_signal",
+        "tpn_e_baseline",
+        "tpn_e_denominator_used",
+        "tpn_o_signal",
+        "tpn_o_baseline",
+        "tpn_o_denominator_used",
+        "snr_noise_floor_auc",
+        "tpn_e_noise_floor_applied",
+        "tpn_o_noise_floor_applied",
+        "tpn_e_snr",
+        "tpn_o_snr",
+    ]
+
+    reused = 0
+    requested_tasks = [task for task in args.tasks if task in FIGURE3_INPUT_MAP]
+    for seed in args.seeds:
+        for task in requested_tasks:
+            destination = output_dir / f"seed_{seed:03d}" / "results" / f"{task}__original.json"
+            input_excel = (figure3_dir / FIGURE3_INPUT_MAP[task]).resolve()
+            current_hashes = {
+                "matrix_sha256": base_hash,
+                "input_sha256": file_sha256(input_excel),
+                "neuron_number_sha256": neuron_hash,
+            }
+            matches = source[(source["task"] == task) & (source["seed"] == seed)]
+            if len(matches) != 1:
+                raise SystemExit(
+                    f"Expected exactly one archived original-SNR row for task={task}, seed={seed}; "
+                    f"found {len(matches)}"
+                )
+            row = matches.iloc[0]
+            for key, current_value in current_hashes.items():
+                if str(row[key]) != current_value:
+                    raise SystemExit(
+                        f"Original-SNR reuse hash mismatch for task={task}, seed={seed}, {key}: "
+                        f"table={row[key]} current={current_value}"
+                    )
+            if destination.exists():
+                cached = json.loads(destination.read_text(encoding="utf-8"))
+                if (
+                    cached.get("returncode") == 0
+                    and cached.get("task") == task
+                    and cached.get("control") == "original"
+                    and cached.get("seed") == seed
+                    and all(cached.get(key) == value for key, value in current_hashes.items())
+                ):
+                    continue
+
+            summaries = {
+                key: row[key].item() if isinstance(row[key], np.generic) else row[key]
+                for key in summary_keys
+                if key in source.columns and pd.notna(row[key])
+            }
+            target_metric = str(row["target_metric"])
+            target_value = float(row["target_value"])
+            if target_metric not in summaries:
+                summaries[target_metric] = target_value
+            elif not np.isclose(float(summaries[target_metric]), target_value, rtol=0, atol=1e-12):
+                raise SystemExit(
+                    f"Original-SNR target mismatch for task={task}, seed={seed}: "
+                    f"target_value={target_value}, summaries[{target_metric}]={summaries[target_metric]}"
+                )
+
+            payload = {
+                "task": task,
+                "control": "original",
+                "matrix_csv": str(base_matrix),
+                "matrix_sha256": base_hash,
+                "matrix_seed": None,
+                "control_generation_seed": None,
+                "matrix_source": "fixed_biological_probability_matrix",
+                "returncode": 0,
+                "duration_seconds": float(row["duration_seconds"]),
+                "target_metric": target_metric,
+                "target_value": target_value,
+                "engine": "validated_reuse_of_archived_direct_figure3_snn_run",
+                "seed": seed,
+                "snn_seed": seed,
+                "input_excel": str(input_excel),
+                "input_sha256": current_hashes["input_sha256"],
+                "neuron_number_csv": str(neuron_number),
+                "neuron_number_sha256": neuron_hash,
+                "source_notebook": str((figure3_dir / "F3_SNR_TIN_all.ipynb").resolve()),
+                "execution_source": "validated_archived_direct_snn_output",
+                "reused_from_csv": str(source_path),
+                "archive_source": str(row["archive_source"]),
+                "archive_source_sha256": str(row["archive_source_sha256"]),
+                "summaries": summaries,
             }
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -398,6 +537,12 @@ def main() -> None:
         reused = prepopulate_original_snr_results(args, output_dir)
         if reused:
             print(f"Prepopulated {reused} hash-validated biological-original SNR results.", flush=True)
+        reused_from_table = prepopulate_original_snr_results_from_table(args, output_dir)
+        if reused_from_table:
+            print(
+                f"Prepopulated {reused_from_table} hash-validated archived biological-original SNR results.",
+                flush=True,
+            )
         jobs = max(1, min(args.jobs, len(args.seeds)))
         if jobs == 1:
             for seed in args.seeds:
@@ -437,6 +582,9 @@ def main() -> None:
         "execution_chunking": "one task x all five controls per subprocess, followed by a cached aggregate pass",
         "figure3_original_snr_reuse_source": (
             str(args.figure3_snr_dir.resolve()) if args.figure3_snr_dir is not None else None
+        ),
+        "figure3_original_snr_table": (
+            str(args.original_snr_table.resolve()) if args.original_snr_table is not None else None
         ),
     }
     (output_dir / "run_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
