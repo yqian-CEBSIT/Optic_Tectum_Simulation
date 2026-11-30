@@ -1,0 +1,36 @@
+{
+  "scope": "Existing completed 15-seed audit results; not new repetitions created by repackaging",
+  "baseline_commit": "a087ae98e86e83b39b04f57d83e6dbc2164f8d45",
+  "source_Figure2": {
+    "Figure2_Simulation_WholeOT_S.ipynb": "09cee27cd5890a8502ecb7359561b5dbad90ccdf47ce8c636948d80f14b61f12",
+    "Figure2_Simulation_WholeOT_L.ipynb": "3b3c1b6712a27a1a294401c4d49f323e3bc8328ad1e3af0cd264f933d2498c22",
+    "neuron_connections_whole_ab.csv": "2e1b634a81be8dafb2a569697a96d7e76e8fee3963d3c371e5f93ee06fa7d337",
+    "neuron_connections_whole_noncri_L.csv": "55539ad1f2688d12f82bbbb28bb9145037bb88ef3fc836cdb647f7393f3297d1",
+    "SD_Ex.xlsx": "a0ac55b223ee7d89f4a5c5279fa1b025234c609bbab4e7909cc7dfc2f1962c77",
+    "paper_order_smd.csv": "8ed8de17d37ec2bd6038e086e081f4dbb00dd053daa2f895b87acb7480756baf",
+    "neuron_number.csv": "a49019fe009c884ec016a1dc05973aca88cc6578808d97653ed9b7969a6524f9",
+    "neuron_connections_whole_top1_I_ns.csv": "1286ed0d36c9230bea3b9a6273618285c50e4a269db2be4ed0873e08f38d1da5",
+    "paper_order_looming.csv": "e3192ca1b1366958e0e72fa0da7f5fd02388ea2253d75b3abc2fe7ae8838ebe7",
+    "neuron_connections_whole_noncri_S.csv": "959d3b99b64ebe88822299a68c21676d36bf10bdf70fb6036dd92054e9e2c7a1",
+    "neuron_connections_whole.csv": "2c5ae5cbe9ddde623766e6a8b29fb4edbd808ca463f49e103997bf1b3c2cd211",
+    "Looming_Ex.xlsx": "4511493ca164924bdabad71d71df5cc5fa8d4e29804cf19f4bc8d4b2cad8908b",
+    "neuron_connections_whole_cri_S_test.csv": "3effdef29d3c0bd5e5e67872837e63b2c51c7e4ccc49f4d0b3b93c5339ddfc8f",
+    "neuron_connections_whole_cri_L_test.csv": "7bf9bc5596231cb40d81fe1cd3ac1282a3bb8b1b2e37affcafaf0df48cdac82d"
+  },
+  "top1_original_protocol_sha256": "689a3cbe579c23bf8e3f16bf0109edc90221e92fb4c2e264e8dd59eddb99ce59",
+  "baseline_original_protocol_sha256": "b345d1698c035fdc0f72701b827e1735df99d2de043e709b076788b0c43d27a0",
+  "verified_native_gate": {
+    "passed": true,
+    "seed": 1,
+    "native_steps": 10000,
+    "duration_ms": 1000,
+    "raw_TPN_bins_exact": true,
+    "final_all_cell_V_exact": true,
+    "graph_sha256": "0d1d17c45a4c7f7d04eb6de8ed7919c3ed2b8efdffac267c5ef1d09b56003fee",
+    "native_operator_and_initial_state_identical": true,
+    "full_60s_native_new_condition_not_claimed": true,
+    "existing_full60s_model_parity": "/Users/xdream/CB_revision/outputs/Figure2_original_reproduction_20261130/literal_source_round3_gains/native_original_full60s/looming_gain65_intact_seed1.json",
+    "elapsed_seconds": 57.87295691698091
+  },
+  "caveat": "Source raw-result identifiers point to archived runs. Raw NPZs are preserved locally, not all committed here."
+}

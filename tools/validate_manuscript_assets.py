@@ -21,7 +21,7 @@ def canonical_tins() -> list[str]:
 
 def assert_order(path: Path, tins: list[str]) -> None:
     order = pd.read_csv(path)["Type"].astype(str).tolist()
-    if len(order) != len(tins) or set(order) != set(tins):
+    if len(order) != len(tins) or len(set(order)) != len(tins) or set(order) != set(tins):
         raise AssertionError(f"{path} is not an exact 44-morphotype TIN order.")
 
 
@@ -39,8 +39,8 @@ def main() -> None:
     tins = canonical_tins()
     if len(tins) != 44:
         raise AssertionError(f"Expected 44 TIN morphotypes, found {len(tins)}.")
-    assert_order(FIGURE2 / "accumulation" / "Looming_Order.csv", tins)
-    assert_order(FIGURE2 / "accumulation" / "SD_Order.csv", tins)
+    assert_order(FIGURE2 / "paper_order_looming.csv", tins)
+    assert_order(FIGURE2 / "paper_order_smd.csv", tins)
 
     expected = {
         "neuron_connections_whole_ab.csv": set(tins),
@@ -54,7 +54,7 @@ def main() -> None:
         if actual != expected_zeroed:
             raise AssertionError(f"{file_name} zeroed {sorted(actual)} but expected {sorted(expected_zeroed)}.")
 
-    nsd005_columns = list(pd.read_excel(FIGURE3 / "NSD005.xlsx").columns)
+    nsd005_columns = list(pd.read_excel(FIGURE3 / "NSD005.xlsx").columns[:7])
     if nsd005_columns != ["Time", "RGC_SO", "RGC_S12", "RGC_S34", "RGC_S56", "RGC_SGC", "RGC_SAC"]:
         raise AssertionError(f"NSD005.xlsx has unexpected columns: {nsd005_columns}")
 

@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "native_wrapper": [
+    {
+      "task": "looming",
+      "counts_exact": true,
+      "steps": 10000,
+      "full60s_new_native_run": false
+    },
+    {
+      "task": "smd",
+      "counts_exact": true,
+      "steps": 10000,
+      "full60s_new_native_run": false
+    }
+  ],
+  "looming_final_V_exact": true,
+  "shared_model_AST_exact": true,
+  "all_python_syntax_valid": true,
+  "all_notebook_code_syntax_valid": true,
+  "credential_pattern_scan_passed": true,
+  "assets_check_passed": true,
+  "reviewer_tests_passed": 21
+}

@@ -1,5 +1,7 @@
 # Optic Tectum Simulation
 
+> Verified F1/F2 update, 2026-11-30: Figure1 now uses CUBA + exp_auto with its own fixed reference-converted weight33; see `Figure1/README_Figure1_CUBA_final.txt`. Figure2 retains the accepted Gain65, mean-per-cell AUC, 30-45s window and legacy Notebook timing; see `Figure2/README_Figure2_verified.txt` and `Figure2/figure2_native_replay.py`. Completed 15-seed values and Top1 plotting code are included in `Figure2/verified_results_20261130/`. Some absolute Figure2 Looming values still differ from the paper. F3 robustness is under review.
+
 Curated notebooks, scripts, and input data for the optic tectum simulation analyses used in the manuscript.
 
 This repository is organized around the main figure-level workflows. The code is notebook-centered rather than packaged as a Python module, and the included data files are the local inputs needed to rerun the curated analyses in this folder.
@@ -11,7 +13,7 @@ This repository is organized around the main figure-level workflows. The code is
   - Includes the main notebook and local connection-probability table used by the Figure 1 simulation workflow.
 - `Figure2`
   - **Accuracy**: whole-OT simulations for looming and small-moving-dot (SMD) conditions.
-  - Includes the main notebooks, input calcium-derived tables, baseline and ablation connectivity tables, and the cumulative-ablation utility in `Figure2/accumulation/`.
+  - Includes the main notebooks, input calcium-derived tables, baseline and ablation connectivity tables, and the fixed manuscript orders in `Figure2/paper_order_looming.csv` and `Figure2/paper_order_smd.csv`.
 - `Figure3`
   - **Robustness**: noisy-input analyses for looming- and SMD-driven visuomotor transformations.
   - Includes the main noisy-input notebook, calcium-derived noisy-input tables, and the whole-OT connectivity table used by the robustness analyses.
@@ -40,7 +42,6 @@ This repository is organized around the main figure-level workflows. The code is
   - Main looming-driven whole-OT simulation.
 - `Figure2/Figure2_Simulation_WholeOT_S.ipynb`
   - Main SMD-driven whole-OT simulation.
-- `Figure2/accumulation/accumulation.py`
   - Standalone cumulative-ablation workflow.
 - `Figure3/F3_SNR_TIN_all.ipynb`
   - Main noisy-input robustness analysis.

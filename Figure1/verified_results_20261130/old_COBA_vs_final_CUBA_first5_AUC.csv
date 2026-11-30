@@ -1,0 +1,4 @@
+condition,old_COBA_E_fraction,final_CUBA_E_fraction,final_CUBA_O_fraction,change_E_percentage_points,n,note
+sgc_sac_p,0.8971185626117139,0.8777614613487084,0.1222385386512917,-1.9357101263005494,5,"Fixed-first5 mean raw AUC ratios; final includes CUBA33 AND CSV-source fixes; descriptive paired-seed comparison, not isolated synapse effect."
+so_a,0.0752054305490603,0.0924401785553259,0.907559821444674,1.7234748006265592,5,"Fixed-first5 mean raw AUC ratios; final includes CUBA33 AND CSV-source fixes; descriptive paired-seed comparison, not isolated synapse effect."
+all_rgc,0.5017823271046583,0.5045064997735281,0.495493500226472,0.27241726688698176,5,"Fixed-first5 mean raw AUC ratios; final includes CUBA33 AND CSV-source fixes; descriptive paired-seed comparison, not isolated synapse effect."

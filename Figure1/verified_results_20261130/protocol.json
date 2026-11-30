@@ -1,0 +1,79 @@
+{
+  "config": {
+    "version": "Figure1_CUBA_final_20261130",
+    "synapse": "CUBA",
+    "LIF_method": "exp_auto",
+    "synapse_weight": 33.0,
+    "synapse_tau_ms": 5.0,
+    "reference_voltage_mV": -55.0,
+    "reference_conductance": 0.6,
+    "weight_rule": "0.6 * (0 - (-55)) = 33, fixed before final run; approximate coupling conversion, no fit.",
+    "dt_ms": 0.1,
+    "duration_ms": 100.0,
+    "input_current": 25.0,
+    "rate_smoothing_ms": 5.0,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "paper_seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "counts": {
+      "rgc_so": 75,
+      "rgc_sg": 120,
+      "rgc_other": 3325,
+      "tpn_e": 2525,
+      "tpn_o": 690,
+      "mcell": 2,
+      "nmlf": 40
+    },
+    "connection_csv": "local_connection_prob.csv",
+    "connection_csv_sha256": "2370df94e9e2845c2d55c751b527b1d9ff251d904fdb6bf67c0f058574c6709a",
+    "connection_policy": "Read all eight explicitly modeled source-target pairs from this CSV, without rounding or swapping destinations. Simplified source topology retained, not all CSV cells instantiated.",
+    "case_order_for_rng": [
+      "all_rgc",
+      "so_a",
+      "sgc_sac_p"
+    ],
+    "topology": "Original OR2O/R2O/R2E topologies, population counts, update order, and downstream parameters retained. R2O and R2E are both constructed before the selective trials, as in the original Notebook.",
+    "readout": "Unscaled mean-per-cell TPN firing rate; A_E=sum(r_E)*dt_sec, A_O likewise, fraction=A_E/(A_E+A_O). No pseudocount or peak scaling in the fraction.",
+    "main_J": "AUC fractions of the SAME fixed-first5 mean raw curves used for panel I. All15 per-seed fractions and all15 aggregate retained separately.",
+    "panel_I_display": "Average fixed-first5 raw curves, then divide BOTH curves within a condition by their COMMON TPN peak. Shapes/samples unchanged; one scalar per condition, AUC ratio invariant.",
+    "authoritative_source": "CSV fixes previously identified hardcoded probability/target mismatch; old code and all earlier outcomes remain archived.",
+    "later_figures": "Same CUBA operator and exp_auto LIF solver as later code; Figure1 has its own declared weight33. Later Figure code/data/weights/clock are not changed.",
+    "manuscript_text_changed": false
+  },
+  "source_hashes": {
+    "figure1_final.py": "9f8952ff3ade01795de00527667d2c78d70b2217ac02ae5b3e316545c4ec97c0",
+    "figure1_model.py": "397328d864d0303acea294eb80876fef4b7260713249fa9e2b059f4a5e4c2691",
+    "figure1_config.json": "747608fdb15e69fd70f965d30638184c0b436c2ff93d1409bf298f9e5d4700a7",
+    "local_connection_prob.csv": "2370df94e9e2845c2d55c751b527b1d9ff251d904fdb6bf67c0f058574c6709a"
+  },
+  "paper_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "main_J": "AUC fraction of fixed-first5 mean unscaled curves; same samples as I.",
+  "all15_seeds_retained": true
+}

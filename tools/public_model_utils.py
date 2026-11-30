@@ -13,11 +13,11 @@ from scipy.ndimage import gaussian_filter1d
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ACCUMULATION = ROOT / "Figure2" / "accumulation"
-if str(ACCUMULATION) not in sys.path:
-    sys.path.insert(0, str(ACCUMULATION))
+TOOLS = ROOT / "tools"
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
 
-from accumulation import INPUT_NEURON_TYPES, SimulationConfig, WholeOT, simple_deconvolution  # noqa: E402
+from whole_ot_model import INPUT_NEURON_TYPES, SimulationConfig, WholeOT, simple_deconvolution  # noqa: E402
 
 
 OUTPUT_NEURON_TYPES = ("TPN_E", "TPN_O")

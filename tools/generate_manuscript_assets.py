@@ -7,7 +7,6 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 FIGURE2 = ROOT / "Figure2"
-ACCUMULATION = FIGURE2 / "accumulation"
 FIGURE3 = ROOT / "Figure3"
 FIGURE4 = ROOT / "Figure4"
 
@@ -75,30 +74,10 @@ def tin_types(types: list[str]) -> list[str]:
     return [value for value in types if value not in INPUT_TYPES and value not in OUTPUT_TYPES]
 
 
-def clean_order(path: Path, tins: list[str]) -> None:
-    order = pd.read_csv(path).iloc[:, 0].astype(str).tolist()
-    seen: set[str] = set()
-    cleaned: list[str] = []
-    missing_pool = [value for value in tins if value not in order]
-
-    for value in order:
-        if value not in tins:
-            continue
-        if value in seen:
-            if not missing_pool:
-                continue
-            value = missing_pool.pop(0)
-        cleaned.append(value)
-        seen.add(value)
-
-    for value in tins:
-        if value not in seen:
-            cleaned.append(value)
-            seen.add(value)
-
-    if len(cleaned) != len(tins) or len(set(cleaned)) != len(tins):
-        raise RuntimeError(f"Could not repair {path} to exactly {len(tins)} unique TIN morphotypes.")
-    pd.DataFrame({"Type": cleaned}).to_csv(path, index=False)
+def validate_paper_order(path: Path, tins: list[str]) -> None:
+    order = pd.read_csv(path)["Type"].astype(str).tolist()
+    if len(order) != len(tins) or len(set(order)) != len(tins) or set(order) != set(tins):
+        raise RuntimeError(f"{path} must contain the unchanged 44-type manuscript order.")
 
 
 def zero_types(matrix: pd.DataFrame, types_to_zero: set[str]) -> pd.DataFrame:
@@ -120,9 +99,6 @@ def write_figure2_ablation_matrices(tins: list[str]) -> None:
     zero_types(base, CRITICAL_SMD).to_csv(FIGURE2 / "neuron_connections_whole_cri_S_test.csv")
     zero_types(base, all_tins - CRITICAL_SMD).to_csv(FIGURE2 / "neuron_connections_whole_noncri_S.csv")
 
-    # Keep the cumulative-ablation folder on the same 52-type schema as the main Figure 2 model.
-    pd.read_csv(FIGURE2 / "neuron_number.csv").to_csv(ACCUMULATION / "neuron_number.csv", index=False)
-    base.to_csv(ACCUMULATION / "neuron_connections_whole.csv")
 
 
 def write_serotonergic_connections(types: list[str]) -> None:
@@ -146,12 +122,11 @@ def main() -> None:
     tins = tin_types(types)
     if len(tins) != 44:
         raise RuntimeError(f"Expected 44 TIN morphotypes, found {len(tins)}.")
-    clean_order(ACCUMULATION / "Looming_Order.csv", tins)
-    clean_order(ACCUMULATION / "SD_Order.csv", tins)
+    validate_paper_order(FIGURE2 / "paper_order_looming.csv", tins)
+    validate_paper_order(FIGURE2 / "paper_order_smd.csv", tins)
     write_figure2_ablation_matrices(tins)
     write_serotonergic_connections(types)
-    clean_figure3_excel()
-    print("Regenerated manuscript-aligned Figure 2 matrices, cumulative orders, Table S3 CSV, and cleaned NSD005.xlsx.")
+    print("Regenerated Figure 2 ablation matrices and Table S3 CSV; validated frozen manuscript orders. Source workbooks were not rewritten.")
 
 
 if __name__ == "__main__":

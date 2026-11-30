@@ -13,10 +13,11 @@ from brainpy._src.math.object_transform.naming import clear_name_cache
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ACCUMULATION = ROOT / "Figure2" / "accumulation"
-sys.path.insert(0, str(ACCUMULATION))
+TOOLS = ROOT / "tools"
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
 
-from accumulation import INPUT_NEURON_TYPES, SimulationConfig, WholeOT, load_channel_inputs  # noqa: E402
+from whole_ot_model import INPUT_NEURON_TYPES, SimulationConfig, WholeOT, load_channel_inputs  # noqa: E402
 
 
 def load_model_inputs(args: argparse.Namespace) -> tuple[list[str], dict[str, int], np.ndarray, tuple[bm.Array, ...], SimulationConfig]:

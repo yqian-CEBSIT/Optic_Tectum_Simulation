@@ -1,0 +1,682 @@
+{
+  "version": "Figure1_CUBA_final_20261130",
+  "final": true,
+  "scientific_source_hashes": {
+    "figure1_final.py": "9f8952ff3ade01795de00527667d2c78d70b2217ac02ae5b3e316545c4ec97c0",
+    "figure1_model.py": "397328d864d0303acea294eb80876fef4b7260713249fa9e2b059f4a5e4c2691",
+    "figure1_config.json": "747608fdb15e69fd70f965d30638184c0b436c2ff93d1409bf298f9e5d4700a7",
+    "local_connection_prob.csv": "2370df94e9e2845c2d55c751b527b1d9ff251d904fdb6bf67c0f058574c6709a"
+  },
+  "notebook_sha256": "c75e634af6b7bab8dae716b0486fdc8032c7df24dbcfadc58b27848124cc2903",
+  "source_baseline": "GitHub main a087ae98e86e83b39b04f57d83e6dbc2164f8d45, explicit authorized local Figure1 override",
+  "prechange_archive_sha256": "8e11a41562aeacd51593016be24228344de27092ecb19e5987e4b450d16c4eae",
+  "conditions": 45,
+  "native_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "panel_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "changed_data_panels": [
+    "G",
+    "I",
+    "J"
+  ],
+  "independent_reference": {
+    "passed": true,
+    "seed": 1,
+    "conditions": 3,
+    "array_checks": 110,
+    "reference": "Independent original-Notebook AST with declared CUBA/33/CSV edits",
+    "checks": [
+      {
+        "condition": "all_rgc",
+        "final_key": "time_ms",
+        "reference_key": "time_ms",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "input",
+        "reference_key": "input",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "tpn_e.spike",
+        "reference_key": "spikes_TPN_E",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "tpn_o.spike",
+        "reference_key": "spikes_TPN_O",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "rate_E",
+        "reference_key": "rate_TPN_E",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "rate_O",
+        "reference_key": "rate_TPN_O",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "input_rate",
+        "reference_key": "rate_input",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "rgc_other__final_V",
+        "reference_key": "rgc_other__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "rgc_so__final_V",
+        "reference_key": "rgc_so__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "rgc_sg__final_V",
+        "reference_key": "rgc_sg__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "tpn_e__final_V",
+        "reference_key": "tpn_e__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "tpn_o__final_V",
+        "reference_key": "tpn_o__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "mcell__final_V",
+        "reference_key": "mcell__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "nmlf__final_V",
+        "reference_key": "nmlf__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "mcell.spike",
+        "reference_key": "monitor_mcell.spike",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "nmlf.spike",
+        "reference_key": "monitor_nmlf.spike",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "final_key": "rgc_other.spike",
+        "reference_key": "monitor_rgc_other.spike",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "rgc_other__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "rgc_so__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "rgc_sg__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "tpn_e__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "tpn_o__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "mcell__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "nmlf__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "or2tpn_o__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "or2tpn_o__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "or2tpn_e__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "or2tpn_e__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "ro2tpn_o__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "ro2tpn_o__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "ro2tpn_e__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "ro2tpn_e__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "rg2tpn_o__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "rg2tpn_o__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "rg2tpn_e__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "rg2tpn_e__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "tpn_o2nmlf__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "tpn_o2nmlf__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "tpn_e2mcell__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "all_rgc",
+        "graph_key": "tpn_e2mcell__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "time_ms",
+        "reference_key": "time_ms",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "input",
+        "reference_key": "input",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "tpn_e.spike",
+        "reference_key": "spikes_TPN_E",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "tpn_o.spike",
+        "reference_key": "spikes_TPN_O",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "rate_E",
+        "reference_key": "rate_TPN_E",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "rate_O",
+        "reference_key": "rate_TPN_O",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "input_rate",
+        "reference_key": "rate_input",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "rgc_so__final_V",
+        "reference_key": "rgc_so__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "rgc_sg__final_V",
+        "reference_key": "rgc_sg__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "tpn_e__final_V",
+        "reference_key": "tpn_e__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "tpn_o__final_V",
+        "reference_key": "tpn_o__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "mcell__final_V",
+        "reference_key": "mcell__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "nmlf__final_V",
+        "reference_key": "nmlf__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "mcell.spike",
+        "reference_key": "monitor_mcell.spike",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "nmlf.spike",
+        "reference_key": "monitor_nmlf.spike",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "rgc_so.spike",
+        "reference_key": "monitor_rgc_so.spike",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "final_key": "rgc_sg.spike",
+        "reference_key": "monitor_rgc_sg.spike",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "rgc_so__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "rgc_sg__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "tpn_e__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "tpn_o__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "mcell__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "nmlf__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "ro2tpn_o__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "ro2tpn_o__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "ro2tpn_e__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "ro2tpn_e__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "rg2tpn_o__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "rg2tpn_o__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "rg2tpn_e__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "rg2tpn_e__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "tpn_o2nmlf__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "tpn_o2nmlf__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "tpn_e2mcell__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "so_a",
+        "graph_key": "tpn_e2mcell__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "time_ms",
+        "reference_key": "time_ms",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "input",
+        "reference_key": "input",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "tpn_e.spike",
+        "reference_key": "spikes_TPN_E",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "tpn_o.spike",
+        "reference_key": "spikes_TPN_O",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "rate_E",
+        "reference_key": "rate_TPN_E",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "rate_O",
+        "reference_key": "rate_TPN_O",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "input_rate",
+        "reference_key": "rate_input",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "rgc_so__final_V",
+        "reference_key": "rgc_so__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "rgc_sg__final_V",
+        "reference_key": "rgc_sg__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "tpn_e__final_V",
+        "reference_key": "tpn_e__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "tpn_o__final_V",
+        "reference_key": "tpn_o__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "mcell__final_V",
+        "reference_key": "mcell__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "nmlf__final_V",
+        "reference_key": "nmlf__final_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "mcell.spike",
+        "reference_key": "monitor_mcell.spike",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "nmlf.spike",
+        "reference_key": "monitor_nmlf.spike",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "rgc_so.spike",
+        "reference_key": "monitor_rgc_so.spike",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "final_key": "rgc_sg.spike",
+        "reference_key": "monitor_rgc_sg.spike",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "rgc_so__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "rgc_sg__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "tpn_e__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "tpn_o__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "mcell__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "nmlf__initial_V",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "ro2tpn_o__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "ro2tpn_o__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "ro2tpn_e__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "ro2tpn_e__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "rg2tpn_o__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "rg2tpn_o__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "rg2tpn_e__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "rg2tpn_e__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "tpn_o2nmlf__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "tpn_o2nmlf__indptr",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "tpn_e2mcell__indices",
+        "exact_equal": true
+      },
+      {
+        "condition": "sgc_sac_p",
+        "graph_key": "tpn_e2mcell__indptr",
+        "exact_equal": true
+      }
+    ],
+    "scientific_source_hashes": {
+      "figure1_final.py": "9f8952ff3ade01795de00527667d2c78d70b2217ac02ae5b3e316545c4ec97c0",
+      "figure1_model.py": "397328d864d0303acea294eb80876fef4b7260713249fa9e2b059f4a5e4c2691",
+      "figure1_config.json": "747608fdb15e69fd70f965d30638184c0b436c2ff93d1409bf298f9e5d4700a7",
+      "local_connection_prob.csv": "2370df94e9e2845c2d55c751b527b1d9ff251d904fdb6bf67c0f058574c6709a"
+    },
+    "checker_sha256": "7794bf3ba5d105d02fd33512eb111603886d5624a738be3e793d1a0a782c0323"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "packages": {
+      "brainpy": "2.4.4",
+      "brainpy-datasets": "0.0.0.6",
+      "jax": "0.4.20",
+      "jaxlib": "0.4.20",
+      "ml-dtypes": "0.5.4",
+      "numba": "0.59.1",
+      "matplotlib": "3.8.2",
+      "numpy": "1.26.4",
+      "pandas": "2.3.3",
+      "scipy": "1.11.4",
+      "llvmlite": "0.42.0"
+    },
+    "execution": "Native BrainPy on CPU; x64 enabled; physical millisecond DSRunner clock",
+    "optional_brainpylib": "Not installed in the verified environment; no shim or optional brainpylib kernel used"
+  },
+  "manuscript_changed": false,
+  "github_pushed": false,
+  "scope": "TPN pathway bias only; not whole-network accuracy/robustness or downstream M-cell validation"
+}

@@ -1,0 +1,4 @@
+condition,common_scale_Hz,same_scale_for_E_and_O,used_for_I_display_only,J_uses_raw_AUC
+sgc_sac_p,189.02178217821782,True,True,True
+so_a,122.95652173913045,True,True,True
+all_rgc,200.0,True,True,True

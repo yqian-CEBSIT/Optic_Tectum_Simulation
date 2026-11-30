@@ -1,0 +1,38 @@
+{
+  "upstream_commit": "a087ae98e86e83b39b04f57d83e6dbc2164f8d45",
+  "paper_pdf_sha256": "cea7103fc4b125d035f7163b00800828f26173aec3fd7e4aabf6d8b881dd4162",
+  "orders": {
+    "F": {
+      "file": "Figure2/paper_order_looming.csv",
+      "sha256": "e3192ca1b1366958e0e72fa0da7f5fd02388ea2253d75b3abc2fe7ae8838ebe7",
+      "entries": 44,
+      "source": "CURRENT-BIOLOGY-S-26-01581.pdf, PDF page 41 (printed page 36)",
+      "method": "Manual transcription of left-to-right axis labels, visually checked after rotating labels; exact canonical 44-type set verified.",
+      "intact_reference": "The initial None point is not a TIN type and is not included in the 44-row sequence.",
+      "no_ranking_search": true,
+      "simulation_values_validated": false
+    },
+    "I": {
+      "file": "Figure2/paper_order_smd.csv",
+      "sha256": "8ed8de17d37ec2bd6038e086e081f4dbb00dd053daa2f895b87acb7480756baf",
+      "entries": 44,
+      "source": "CURRENT-BIOLOGY-S-26-01581.pdf, PDF page 41 (printed page 36)",
+      "method": "Manual transcription of left-to-right axis labels, visually checked after rotating labels; exact canonical 44-type set verified.",
+      "intact_reference": "The initial None point is not a TIN type and is not included in the 44-row sequence.",
+      "no_ranking_search": true,
+      "simulation_values_validated": false
+    }
+  },
+  "public_shared_model_ast_identical": [
+    "SimulationConfig",
+    "simple_deconvolution",
+    "load_channel_inputs",
+    "Exponential",
+    "WholeOT",
+    "compute_pathway_fraction",
+    "run_single_ablation"
+  ],
+  "accumulation_removed_from_active_tree": true,
+  "old_code_archive": "archives/code_before_GitHub_main_20261130.zip",
+  "paper_not_modified": true
+}

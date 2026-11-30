@@ -1,0 +1,19 @@
+{
+  "python": "3.12.14",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "packages": {
+    "brainpy": "2.4.4",
+    "brainpy-datasets": "0.0.0.6",
+    "jax": "0.4.20",
+    "jaxlib": "0.4.20",
+    "ml-dtypes": "0.5.4",
+    "numba": "0.59.1",
+    "matplotlib": "3.8.2",
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "scipy": "1.11.4",
+    "llvmlite": "0.42.0"
+  },
+  "execution": "Native BrainPy on CPU; x64 enabled; physical millisecond DSRunner clock",
+  "optional_brainpylib": "Not installed in the verified environment; no shim or optional brainpylib kernel used"
+}
