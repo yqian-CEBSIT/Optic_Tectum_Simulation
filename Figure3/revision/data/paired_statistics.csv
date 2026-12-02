@@ -1,0 +1,15 @@
+task,comparator,metric,n,mean,CI_low,CI_high,p,positive_n,p_holm,family
+looming,remaining17,loss,15,7.033553468640411,6.805781348690446,7.264435286773565,6.103515625e-05,15,0.000244140625,two tasks x two morphotype contrasts; Holm4 by metric
+looming,remaining17,low_minus_clean_loss,15,0.5931264816831825,0.49327837352271797,0.7100553732978598,6.103515625e-05,15,0.000244140625,two tasks x two morphotype contrasts; Holm4 by metric
+looming,remaining17,retention,15,0.5417682437337593,0.44236740803704744,0.6580232830655562,6.103515625e-05,15,0.000244140625,two tasks x two morphotype contrasts; Holm4 by metric
+looming,zero_gain3,loss,15,7.010783916046979,6.784708008170843,7.241103639317193,6.103515625e-05,15,0.000244140625,two tasks x two morphotype contrasts; Holm4 by metric
+looming,zero_gain3,low_minus_clean_loss,15,0.6007265539151524,0.48029960038668157,0.738763107092264,6.103515625e-05,15,0.000244140625,two tasks x two morphotype contrasts; Holm4 by metric
+looming,zero_gain3,retention,15,0.5491258848592238,0.4293521931679698,0.6865805962001045,6.103515625e-05,15,0.000244140625,two tasks x two morphotype contrasts; Holm4 by metric
+smd,remaining17,loss,15,1.6465748165485186,1.5848831576400821,1.707700865344232,6.103515625e-05,15,0.000244140625,two tasks x two morphotype contrasts; Holm4 by metric
+smd,remaining17,low_minus_clean_loss,15,-0.49243215225299686,-0.5879106763567118,-0.392849043167686,6.103515625e-05,0,0.000244140625,two tasks x two morphotype contrasts; Holm4 by metric
+smd,remaining17,retention,15,-0.5612226874842892,-0.6718088861045184,-0.44659829745233404,6.103515625e-05,0,0.000244140625,two tasks x two morphotype contrasts; Holm4 by metric
+smd,zero_gain3,loss,15,1.6465748165485186,1.5848831576400821,1.707700865344232,6.103515625e-05,15,0.000244140625,two tasks x two morphotype contrasts; Holm4 by metric
+smd,zero_gain3,low_minus_clean_loss,15,-0.49243215225299686,-0.5879106763567118,-0.392849043167686,6.103515625e-05,0,0.000244140625,two tasks x two morphotype contrasts; Holm4 by metric
+smd,zero_gain3,retention,15,-0.5612226874842892,-0.6718088861045184,-0.44659829745233404,6.103515625e-05,0,0.000244140625,two tasks x two morphotype contrasts; Holm4 by metric
+looming,matched_edges,loss,15,0.026719074133475473,0.002664191710240327,0.05066163083748409,0.05535888671875,10,0.1107177734375,previous top-three primary Holm4
+smd,matched_edges,loss,15,-0.0016321929682561334,-0.0048965789047684,0.0,1.0,0,1.0,previous top-three primary Holm4

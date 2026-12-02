@@ -1,6 +1,6 @@
 # Optic Tectum Simulation
 
-> Verified F1/F2 update, 2026-11-30: Figure1 now uses CUBA + exp_auto with its own fixed reference-converted weight33; see `Figure1/README_Figure1_CUBA_final.txt`. Figure2 retains the accepted Gain65, mean-per-cell AUC, 30-45s window and legacy Notebook timing; see `Figure2/README_Figure2_verified.txt` and `Figure2/figure2_native_replay.py`. Completed 15-seed values and Top1 plotting code are included in `Figure2/verified_results_20261130/`. Some absolute Figure2 Looming values still differ from the paper. F3 robustness is under review.
+> Verified F1/F2 update, 2026-11-30: Figure1 now uses CUBA + exp_auto with its own fixed reference-converted weight33; see `Figure1/README_Figure1_CUBA_final.txt`. Figure2 retains the accepted Gain65, mean-per-cell AUC, 30-45s window and legacy Notebook timing; see `Figure2/README_Figure2_verified.txt` and `Figure2/figure2_native_replay.py`. Completed 15-seed values and Top1 plotting code are included in `Figure2/verified_results_20261130/`. Some absolute Figure2 Looming values still differ from the paper. The revised Figure 3/S5 analysis, per-seed data, selection records and replay commands are in [Figure3/revision](Figure3/revision/README.md).
 
 Curated notebooks, scripts, and input data for the optic tectum simulation analyses used in the manuscript.
 

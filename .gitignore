@@ -23,3 +23,6 @@ reviewer_controls/*
 !reviewer_controls/tests/**
 reviewer_controls/tests/__pycache__/
 *.pyc
+
+/tools/libfixed_graph.so
+/results/

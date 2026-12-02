@@ -1,0 +1,103 @@
+{
+  "groups": {
+    "looming": {
+      "target3": [
+        "E_S56_SGC",
+        "E_S34_SGC_SAC",
+        "E_S12_S56"
+      ],
+      "remaining17": [
+        "E_S12",
+        "E_S12_S34_S56",
+        "E_S12_S34_S56_SGC",
+        "E_S12_S56_SGC",
+        "E_S12_SGC",
+        "E_S34",
+        "E_S34_S56",
+        "E_S34_S56_SGC",
+        "E_S34_SGC",
+        "E_S56",
+        "E_S56_SGC_SAC",
+        "E_SAC",
+        "E_SGC",
+        "E_SO",
+        "E_SO_S56",
+        "E_SO_S56_SGC",
+        "E_ns"
+      ],
+      "zero_gain3": [
+        "E_S34_SGC",
+        "E_SGC",
+        "E_SO_S56_SGC"
+      ]
+    },
+    "smd": {
+      "target3": [
+        "E_S12",
+        "E_S12_S56",
+        "E_S56_SGC"
+      ],
+      "remaining17": [
+        "E_S12_S34_S56",
+        "E_S12_S34_S56_SGC",
+        "E_S12_S56_SGC",
+        "E_S12_SGC",
+        "E_S34",
+        "E_S34_S56",
+        "E_S34_S56_SGC",
+        "E_S34_SGC",
+        "E_S34_SGC_SAC",
+        "E_S56",
+        "E_S56_SGC_SAC",
+        "E_SAC",
+        "E_SGC",
+        "E_SO",
+        "E_SO_S56",
+        "E_SO_S56_SGC",
+        "E_ns"
+      ],
+      "zero_gain3": [
+        "E_S12_S56_SGC",
+        "E_S34_SGC",
+        "E_ns"
+      ]
+    }
+  },
+  "seeds": [
+    401,
+    402,
+    403,
+    404,
+    405,
+    406,
+    407,
+    408,
+    409,
+    410,
+    411,
+    412,
+    413,
+    414,
+    415
+  ],
+  "levels": [
+    "001",
+    "005",
+    "0"
+  ],
+  "low_levels": [
+    0.01,
+    0.05
+  ],
+  "weak_control": "Within task take triplets of non-target e-TINs with S5-derived single-type low-noise gain rounded to 12 decimals equal to zero on seeds 1-15. Minimize the maximum absolute relative difference from target in cells, outgoing edges, incident edges and absolute incident weight on discovery graph seed 1, then sum of differences, then alphabetical tuple. No validation outcomes in selection.",
+  "primary": "Paired SNR loss (%) relative to intact at each noise, then average the two low-noise levels within each seed. Compare target with remaining17 and zero_gain3, exact two-sided signed rank and Holm across four contrasts. Three random edge controls retain published analysis.",
+  "secondary": "Low-minus-zero differential loss between deletions, Holm across four contrasts; response retention as own clean-normalized evoked AUC with separate Holm4.",
+  "lesion": "Delete all incoming and outgoing edges of indicated e-TIN types in full paired circuit; all i-TIN cells retained. No graph regeneration.",
+  "ranking": "742c47f1325369521202dcd9a8e949c49ab899ae9b6c44c4e7309616be6f994f",
+  "reference_graph": "cb98388c9d4d7236279154a978ced076c11cb30196deb39f2f058741b22bcce8",
+  "intact_target_and_edge_manifest": "e4f34ff4aba49861456a7f81773c344c9cfc314b0cb2465aa85d816b4b4065fd",
+  "engine": "b497aa9319a00d337efee9a10f3ededf5f965ad396af23f95b3cf3e0774c1bad",
+  "cached_kernel": "312b4145e6e6887db6ab84b29b081310d4fa798ab5ccd21f662b92f904c27910",
+  "matrix": "2c5ae5cbe9ddde623766e6a8b29fb4edbd808ca463f49e103997bf1b3c2cd211",
+  "numbers": "a49019fe009c884ec016a1dc05973aca88cc6578808d97653ed9b7969a6524f9"
+}

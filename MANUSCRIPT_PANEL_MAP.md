@@ -30,6 +30,9 @@ The `noncri` matrices now mean "all remaining TIN morphotypes", matching the Fig
 
 ## Figure 3 and Figure S5
 
+The current revision uses S5 low-noise folds to rank 44 types, then compares deletion of the top three excitatory types with deletion of the other 17 on held-out seeds. See [the revised panel definitions, data and commands](Figure3/revision/README.md). The entries below describe the earlier top-four analysis.
+
+
 - All-TIN noisy-input SNR replay: `Figure3/F3_SNR_TIN_all.ipynb`
 - Scripted public replay for Figure 3C-N and Figure S5 panel families: `Figure3/figure3_s5_replay.py`
 - Input workbooks: `Figure3/NLooming*.xlsx` and `Figure3/NSD*.xlsx`
