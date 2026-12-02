@@ -1,0 +1,43 @@
+sheet,degrees,profile,activation,endpoint,reference,n,mean_difference,positive,negative,p_exact_two_sided
+Sheet1,10,methods,DL,PI,paired control PI,10,1.032459598937335,10,0,0.001953125
+Sheet1,10,methods,DL,E_fold,fold = 1,10,5.685819373545753,10,0,0.001953125
+Sheet1,10,methods,DL,O_fold,fold = 1,10,-0.6364227671733704,0,10,0.001953125
+Sheet1,10,methods,SL,PI,paired control PI,10,-0.5464154288245078,0,10,0.001953125
+Sheet1,10,methods,SL,E_fold,fold = 1,10,-0.2939072259497149,0,10,0.001953125
+Sheet1,10,methods,SL,O_fold,fold = 1,10,2.0750227416921962,10,0,0.001953125
+Sheet1,10,notebook,DL,PI,paired control PI,10,1.0195120623300784,10,0,0.001953125
+Sheet1,10,notebook,DL,E_fold,fold = 1,10,5.8870310619217125,10,0,0.001953125
+Sheet1,10,notebook,DL,O_fold,fold = 1,10,-0.5891199724113424,0,10,0.001953125
+Sheet1,10,notebook,SL,PI,paired control PI,10,-0.44357924388064784,0,10,0.001953125
+Sheet1,10,notebook,SL,E_fold,fold = 1,10,-0.3112835544167637,0,10,0.001953125
+Sheet1,10,notebook,SL,O_fold,fold = 1,10,1.0588414470570213,10,0,0.001953125
+Sheet1,10,methods,DL minus SL,PI,paired SL PI,10,1.5788750277618426,10,0,0.001953125
+Sheet1,10,notebook,DL minus SL,PI,paired SL PI,10,1.4630913062107265,10,0,0.001953125
+original_reference,16,methods,DL,PI,paired control PI,10,0.30683860666421175,10,0,0.001953125
+original_reference,16,methods,DL,E_fold,fold = 1,10,1.7066376802710344,10,0,0.001953125
+original_reference,16,methods,DL,O_fold,fold = 1,10,-0.7675461082722832,0,10,0.001953125
+original_reference,16,methods,SL,PI,paired control PI,10,-1.0019572245886732,0,10,0.001953125
+original_reference,16,methods,SL,E_fold,fold = 1,10,-0.3285860442609276,0,10,0.001953125
+original_reference,16,methods,SL,O_fold,fold = 1,10,5.678670676546306,10,0,0.001953125
+original_reference,16,notebook,DL,PI,paired control PI,10,0.3056144937016977,10,0,0.001953125
+original_reference,16,notebook,DL,E_fold,fold = 1,10,1.769449953471011,10,0,0.001953125
+original_reference,16,notebook,DL,O_fold,fold = 1,10,-0.7537381605391185,0,10,0.001953125
+original_reference,16,notebook,SL,PI,paired control PI,10,-0.8382516236000244,0,10,0.001953125
+original_reference,16,notebook,SL,E_fold,fold = 1,10,-0.2848817138628473,0,10,0.001953125
+original_reference,16,notebook,SL,O_fold,fold = 1,10,3.9991076280265845,10,0,0.001953125
+original_reference,16,methods,DL minus SL,PI,paired SL PI,10,1.308795831252885,10,0,0.001953125
+original_reference,16,notebook,DL minus SL,PI,paired SL PI,10,1.143866117301722,10,0,0.001953125
+smoothed_repaired,16,methods,DL,PI,paired control PI,10,0.28378812017599275,10,0,0.001953125
+smoothed_repaired,16,methods,DL,E_fold,fold = 1,10,1.6562073992166588,10,0,0.001953125
+smoothed_repaired,16,methods,DL,O_fold,fold = 1,10,-0.7802971758645592,0,10,0.001953125
+smoothed_repaired,16,methods,SL,PI,paired control PI,10,-0.9675539723362278,0,10,0.001953125
+smoothed_repaired,16,methods,SL,E_fold,fold = 1,10,-0.336231025143488,0,10,0.001953125
+smoothed_repaired,16,methods,SL,O_fold,fold = 1,10,5.36291888589865,10,0,0.001953125
+smoothed_repaired,16,notebook,DL,PI,paired control PI,10,0.28247103928578177,10,0,0.001953125
+smoothed_repaired,16,notebook,DL,E_fold,fold = 1,10,1.714784617455414,10,0,0.001953125
+smoothed_repaired,16,notebook,DL,O_fold,fold = 1,10,-0.7656750396255984,0,10,0.001953125
+smoothed_repaired,16,notebook,SL,PI,paired control PI,10,-0.8132929416604557,0,10,0.001953125
+smoothed_repaired,16,notebook,SL,E_fold,fold = 1,10,-0.28955178141864923,0,10,0.001953125
+smoothed_repaired,16,notebook,SL,O_fold,fold = 1,10,3.9311767087065896,10,0,0.001953125
+smoothed_repaired,16,methods,DL minus SL,PI,paired SL PI,10,1.2513420925122205,10,0,0.001953125
+smoothed_repaired,16,notebook,DL minus SL,PI,paired SL PI,10,1.0957639809462374,10,0,0.001953125

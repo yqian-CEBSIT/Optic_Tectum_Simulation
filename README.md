@@ -2,6 +2,8 @@
 
 > Verified F1/F2 update, 2026-11-30: Figure1 now uses CUBA + exp_auto with its own fixed reference-converted weight33; see `Figure1/README_Figure1_CUBA_final.txt`. Figure2 retains the accepted Gain65, mean-per-cell AUC, 30-45s window and legacy Notebook timing; see `Figure2/README_Figure2_verified.txt` and `Figure2/figure2_native_replay.py`. Completed 15-seed values and Top1 plotting code are included in `Figure2/verified_results_20261130/`. Some absolute Figure2 Looming values still differ from the paper. The revised Figure 3/S5 analysis, per-seed data, selection records and replay commands are in [Figure3/revision](Figure3/revision/README.md).
 
+The [flexibility replay and panel comparison](Figure4/replay/README.md) includes both original Notebook and Table S3 threshold profiles, ten paired seeds, and an audit of the graded 10° proxy for Figure 5D.
+
 Curated notebooks, scripts, and input data for the optic tectum simulation analyses used in the manuscript.
 
 This repository is organized around the main figure-level workflows. The code is notebook-centered rather than packaged as a Python module, and the included data files are the local inputs needed to rerun the curated analyses in this folder.

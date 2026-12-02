@@ -47,6 +47,8 @@ The public notebook supports the all-TIN noisy-input SNR workflow. `figure3_s5_r
 
 ## Figure 4 and Figure S6
 
+The [matched 10°/16° replay](Figure4/replay/README.md) includes per-seed traces, folds, preference indices, component blocks and quantitative comparisons to the submitted panels.
+
 - Main 10-degree BMD notebook: `Figure4/F4_BD_Total.ipynb`
 - Component-blocking notebook: `Figure4/F4_BD_remove.ipynb`
 - Manuscript-formula replay script: `Figure4/figure4_bmd_replay.py`
@@ -75,7 +77,7 @@ Full Figure 4/S6 runs should use the default 60 s simulation and 30-45 s analysi
 Figure 5 combines biological validation panels with model summaries.
 
 - Model replay for Figure 5H/I/J is provided by `Figure5/figure5_model_replay.py`
-- Figure 5D is represented by the bundled graded BMD replay mode in the same script
+- Figure 5D requires an 8° BMD input. The bundled graded mode uses a 10° proxy; its default thresholds cause saturation. See the quantitative check in Figure4/replay.
 - Figure 5A-C/E-G follow the corresponding experimental validation workflow in the manuscript
 
 ## Figure 6
