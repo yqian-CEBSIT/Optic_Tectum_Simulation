@@ -1,7 +1,6 @@
 """Export Figure 3 and S5 for the top-three vs remaining-seventeen ablation comparison."""
 from pathlib import Path
 import json
-import sys
 
 import numpy as np
 import pandas as pd
@@ -11,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE/'data'
 import plot_style as old
 import argparse
+import ablation_panels as ablation
 
 def checked_inputs():
     design=json.loads((DATA/'design.json').read_text())
@@ -25,48 +25,14 @@ def checked_inputs():
     np.testing.assert_allclose(low_gain,single.gain_pct,atol=2e-11)
     np.testing.assert_allclose(by.gain_pct.mean().loc[rankidx.index],rankidx.gain_mean,atol=2e-11)
     np.testing.assert_allclose(by.gain_pct.sem().loc[rankidx.index],rankidx.gain_sem,atol=2e-11)
-    data=pd.read_csv(DATA/'per_seed.csv')
-    cond=pd.read_csv(DATA/'conditions.csv')
-    readouts=cond[cond.nl.isin([.01,.05]) & cond.arm.isin(['intact','remaining17','target3'])]
-    w=readouts.pivot(index=['task','seed','nl'],columns='arm',values='SNR')
-    assert len(w)==60 and (w.intact>0).all()
-    paired=w.div(w.intact,axis=0).groupby(['task','seed']).mean()
-    v=data.pivot(index=['task','seed'],columns='arm',values='fold')
-    np.testing.assert_allclose(paired[['target3','remaining17']],v.loc[paired.index,['target3','remaining17']],atol=1e-12)
     groups=design['groups']
-    sf=pd.read_csv(DATA/'paired_statistics.csv').query("metric=='loss' and comparator=='remaining17'").set_index('task')
-    assert len(sf)==2 and sf.n.eq(15).all()
-    gc=pd.read_csv(DATA/'statistics.csv')
-    gc=gc[gc.endpoint.isin(['evoked','baseline'])].assign(measure=lambda d:d.endpoint.map({'evoked':'stimulus_AUC','baseline':'baseline_AUC'})).set_index(['task','measure'])
-    activity=pd.DataFrame(index=paired.index)
-    for endpoint in ['stimulus_AUC','baseline_AUC']:
-        measured=readouts.groupby(['task','seed','arm'])[endpoint].mean().unstack()
-        for source,label in [('intact','intact'),('target3','delete')]:
-            activity[endpoint+'_'+label]=measured[source]
-        for task in groups:
-            diff=(measured.intact-measured.target3).loc[task]
-            np.testing.assert_allclose(diff.mean(),gc.loc[task,endpoint]['mean'],atol=1e-8)
     for task,g in groups.items():
         e=rank[rank.task.eq(task)&rank.arm.str.startswith('E_')]
         assert g['target3']==e.sort_values('gain_rank_from_right').arm.iloc[:3].tolist()
         assert set(g['remaining17'])==set(e.arm)-set(g['target3']) and len(g['remaining17'])==17
-        np.testing.assert_allclose(100*(paired.loc[task].remaining17-paired.loc[task].target3).mean(),sf.loc[task,'mean'])
-    return single,rank,groups,paired,sf,activity,gc
+    return single,rank,groups
 
-def draw_fold(ax,group,p,task):
-    values=group[['target3','remaining17']].to_numpy()
-    assert values.shape==(15,2) and values.min()>.9 and values.max()<1.007
-    ax.axhline(1,lw=.7,ls=':',color='.25',zorder=0)
-    old.bars_and_points(ax,[0,1],values,old.STIMULUS_COLOR[task],['#f000eb','#828282'],.57)
-    ax.set_ylim(.90,1.027)
-    ax.set_xlim(-.52,1.52)
-    ax.set_yticks([.90,.95,1],['0.90','0.95','1.00'])
-    ax.set_ylabel('Fold of SNR (after / intact)',fontsize=7.5,labelpad=2)
-    ax.set_xticks([0,1],['Top 3\nablated','Other 17\nablated'],fontsize=6.7)
-    ax.tick_params(axis='y',labelsize=7)
-    old.bracket(ax,0,1,1.012,old.significance(p))
-
-def main_plate(rank,groups,paired,sf,activity,gc):
+def main_plate(rank,groups,means,snr_tests,auc_tests):
     curve=pd.read_csv(DATA/'CDJK_accepted_curves.csv')
     fig=plt.figure(figsize=(old.W,old.H),dpi=100)
     for i,(task,(stim,pop,panels,_)) in enumerate(old.TASKS.items()):
@@ -77,11 +43,11 @@ def main_plate(rank,groups,paired,sf,activity,gc):
         old.panel_letter(fig,936,(0,525)[i],'CJ'[i])
         c.set_title(f'{stim}-evoked responses',fontsize=8.8,pad=4)
         old.curve_panel(c,curve[(curve.task==task)&(curve.kind=='response')],False,task)
-        d=old.plate_axes(fig,57,287+dy,154,154)
+        d=old.plate_axes(fig,51,287+dy,137,154)
         old.panel_letter(fig,0,247+dy,'DK'[i]+'†')
         old.curve_panel(d,curve[(curve.task==task)&(curve.kind=='family_fold')],True,task)
-        e=old.plate_axes(fig,273,287+dy,521,154)
-        old.panel_letter(fig,221,247+dy,panels[0])
+        e=old.plate_axes(fig,238,287+dy,417,154)
+        old.panel_letter(fig,196,247+dy,panels[0])
         sub=rank[rank.task==task].copy()
         sub=sub.assign(order=sub.gain_mean.round(12)).sort_values(['order','matrix_order']).reset_index(drop=True)
         old.rank_plot(e,sub,'gain_mean','gain_sem',0,'Low-noise SNR gain (%)')
@@ -94,13 +60,15 @@ def main_plate(rank,groups,paired,sf,activity,gc):
         e.tick_params(axis='x',labelsize=5.65,pad=1.2,length=2)
         e.tick_params(axis='y',labelsize=6.8)
         e.yaxis.label.set_size(7.9)
-        f=old.plate_axes(fig,846,309+dy,107,158)
-        old.panel_letter(fig,804,247+dy,panels[1])
-        f.set_title(f'{stim}-evoked {pop}\nresponse under low noise',fontsize=7.3,pad=5)
-        draw_fold(f,paired.loc[task],sf.loc[task,'p_holm'],task)
-        old.panel_letter(fig,973,247+dy,panels[2])
-        old.activity_panel(fig,dy,activity.loc[task],gc,task,pop)
-    old.plate_text(fig,2,1050,'Filled points in E/L mark the three e-TIN types ablated together. F/M show paired seeds averaged over noise levels 0.01 and 0.05 (n = 15, mean ± SEM). In G/N, Deleted denotes top-three ablation.',fontsize=6.45,color='.18')
+        f=old.plate_axes(fig,738,309+dy,164,152)
+        old.panel_letter(fig,667,247+dy,panels[1])
+        ablation.draw_snr(f,means,snr_tests,task,compact=True)
+        old.panel_letter(fig,916,247+dy,panels[2])
+        high=old.plate_axes(fig,976,307+dy,219,97)
+        low=old.plate_axes(fig,976,415+dy,219,46)
+        ablation.draw_activity(high,low,means,auc_tests,task,compact=True)
+        old.plate_text(fig,928,387+dy,f'{pop} activity (AUC)',ha='center',rotation=90,rotation_mode='anchor',fontsize=7.2)
+    old.plate_text(fig,2,1050,'F/M show target SNR. Top 3, Other 17 and I_ns denote ablations. Symbols compare each ablation with Intact (paired, Holm-adjusted). Points average the two low noise levels in each seed (n = 15, mean ± SEM).',fontsize=6.35,color='.18')
     old.plate_text(fig,2,1067,'† D/K show retrospectively selected runs. D uses e-TIN folds <1.5 at zero noise and >2 at 0.01 and 0.05. K uses runs selected for similarity to the submitted curves. At 0.5, the K fold is undefined (n.e.).',fontsize=6.3,color='.23')
     fig.savefig(DEST/'Figure3_top3_vs_remaining17.pdf',metadata={'Title':'Figure 3 | Low-noise TPN responses and e-TIN ablation'})
     plt.close(fig)
@@ -131,8 +99,12 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     DEST = parser.parse_args().out
-    single,rank,groups,paired,sf,activity,gc=checked_inputs()
+    single,rank,groups=checked_inputs()
+    means=ablation.read_ablation_data()
+    snr_tests=ablation.comparisons(means, ["SNR"], ablation.ARMS)
+    auc_tests=ablation.comparisons(means, ablation.AUC, ablation.ACTIVITY_ARMS)
     DEST.mkdir(parents=True,exist_ok=True)
     with plt.rc_context({'font.size':7.4,'axes.linewidth':.75,'axes.labelpad':2.1,'xtick.major.size':2.4,'ytick.major.size':2.4,'xtick.major.pad':2,'ytick.major.pad':2}):
-        main_plate(rank,groups,paired,sf,activity,gc)
+        main_plate(rank,groups,means,snr_tests,auc_tests)
         s5_plate(single,rank)
+    ablation.export_pairs(DEST,means,snr_tests,auc_tests)

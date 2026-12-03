@@ -48,6 +48,10 @@ def revised_graph(g,names,task,arm,seed):
     groups=json.loads((HERE/'data/design.json').read_text())['groups'][task]
     if arm=='no_TIN':
         keep=no_tin
+    elif arm=='I_ns_ablated':
+        # Remove both incoming and outgoing I_ns edges on the paired intact graph.
+        # Passing the morphotype name alone selects the S5 single-type assay.
+        keep=(cat[src]!='I_ns') & (cat[dst]!='I_ns')
     elif arm in names[6:-2]:
         keep=no_tin | (cat[src]==arm) | (cat[dst]==arm)
     elif arm in groups or arm in ('exact_1','exact_2','exact_3'):
@@ -76,7 +80,7 @@ def main():
     p.add_argument('--task',choices=['looming','smd'],required=True)
     p.add_argument('--nl',type=float,choices=LEVELS,required=True)
     p.add_argument('--seed',type=int,required=True)
-    p.add_argument('--arm',required=True,help='intact, no_TIN, a morphotype, target3, remaining17, zero_gain3 or exact_1..3')
+    p.add_argument('--arm',required=True,help='intact, no_TIN, a morphotype, I_ns_ablated, target3, remaining17, zero_gain3 or exact_1..3')
     p.add_argument('--historical-dk',action='store_true',help='Use independent family graph seed (only_e, only_i, no_TIN) from the D/K manifest.')
     p.add_argument('--graph',type=Path,help='Optional previously exported intact Figure 2 graph, for revised panels')
     p.add_argument('--out',type=Path,required=True,help='Compressed two-population spike-count series')
