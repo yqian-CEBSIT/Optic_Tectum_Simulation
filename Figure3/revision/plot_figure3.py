@@ -113,9 +113,10 @@ def s5_plate(single,rank):
             x=(64,682)[j];y=(37,354)[i]
             ax=fig.add_axes([(x+9)/1220,1-(y+169+7)/635,517/1220,169/635])
             v=single[single.task==task].groupby('arm')[col].agg(['mean','sem']).join(matrix_order).reset_index()
-            assert len(v)==44 and (v['mean']-v['sem']).min()>0 and (v['mean']+v['sem']).max()<1.15
+            assert len(v)==44 and (v['mean']-v['sem']).min()>=0.25 and (v['mean']+v['sem']).max()<=1.15
             old.rank_plot(ax,v,'mean','sem',1,'Fold of SNR (vs. without TIN)',small=True)
-            ax.set_ylim(0,1.15);ax.set_yticks([0,.25,.5,.75,1],['0','0.25','0.50','0.75','1.00'])
+            ax.set_ylim(0.25, 1.15)
+            ax.set_yticks([0.25, 0.50, 0.75, 1.00], ['0.25', '0.50', '0.75', '1.00'])
             ax.tick_params(axis='x',labelsize=5.75,pad=1.3);ax.tick_params(axis='y',labelsize=7,pad=2)
             ax.yaxis.label.set_size(8.4)
             ax.text(.021,1.022,'Noise level: nl = '+level,transform=ax.transAxes,ha='left',va='bottom',fontsize=7.8)
