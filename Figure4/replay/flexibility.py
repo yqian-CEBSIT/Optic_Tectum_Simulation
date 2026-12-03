@@ -15,9 +15,9 @@ sys.path.insert(0, str(F4.parent/'tools'))
 from fixed_graph import rates, rgc_events, simulate
 
 
-def drive(degrees, sheet=None):
+def drive(degrees, sheet=None, *, workbook=None):
     sheet = sheet or ('Sheet1' if degrees==10 else 'smoothed_repaired')
-    raw = pd.read_excel(F4/f'BD_{degrees}.xlsx',sheet_name=sheet)
+    raw = pd.read_excel(workbook if workbook is not None else F4/f'BD_{degrees}.xlsx',sheet_name=sheet)
     t = raw.Time.to_numpy(float)
     calcium = raw.iloc[:,1:7].to_numpy(float)
     if not np.isfinite(calcium).all() or not (np.diff(t)>0).all():

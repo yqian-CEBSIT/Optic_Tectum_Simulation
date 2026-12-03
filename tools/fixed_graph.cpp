@@ -21,15 +21,21 @@ extern "C" int* rgc_events(int T,int end,const long long* bounds,double* v,doubl
  int* ret=new int[event.size()];std::copy(event.begin(),event.end(),ret);return ret;
 }
 extern "C" void free_events(int* a){delete[] a;}
-extern "C" void replay(int T,int n,int ng,const long long* bounds,const int* ix,const long long* ip,
+static void replay_core(int T,int n,int ng,const long long* bounds,const int* ix,const long long* ip,
  const double* weight,double* v,double* last,double* ge,double* gi,const int* offsets,const int* events,
- const double* thresholds,double de,double di,double f,int* out){
+ const double* thresholds,double de,double di,double f,int* out,
+ int switch_step,const double* stimulus_thresholds){
  constexpr int W=32;std::vector<int> begins,ends,groups,owner(n,-1),active,spikes(n);
  for(int group=6;group<ng;group++)for(int i=bounds[group];i<bounds[group+1];i+=W){
   int id=begins.size(),end=std::min(i+W,(int)bounds[group+1]);begins.push_back(i);ends.push_back(end);
   groups.push_back(group);active.push_back(1);std::fill(owner.begin()+i,owner.begin()+end,id);
  }
  for(int t=0;t<T;t++){
+  if (t == switch_step) {
+   thresholds = stimulus_thresholds;
+   // A lower threshold can elicit a spike even in a previously quiescent block.
+   std::fill(active.begin(), active.end(), 1);
+  }
   int ns=0;
   for(int block=0;block<(int)begins.size();block++){
    if(!active[block])continue;
@@ -49,4 +55,14 @@ extern "C" void replay(int T,int n,int ng,const long long* bounds,const int* ix,
   for(int j=offsets[t];j<offsets[t+1];j++)deliver(events[j]);
   for(int j=0;j<ns;j++)deliver(spikes[j]);
  }
+}
+extern "C" void replay(int T,int n,int ng,const long long* bounds,const int* ix,const long long* ip,
+ const double* weight,double* v,double* last,double* ge,double* gi,const int* offsets,const int* events,
+ const double* thresholds,double de,double di,double f,int* out){
+ replay_core(T,n,ng,bounds,ix,ip,weight,v,last,ge,gi,offsets,events,thresholds,de,di,f,out,-1,nullptr);
+}
+extern "C" void replay_stimulus(int T,int n,int ng,const long long* bounds,const int* ix,const long long* ip,
+ const double* weight,double* v,double* last,double* ge,double* gi,const int* offsets,const int* events,
+ const double* thresholds,double de,double di,double f,int* out,int onset,const double* stimulus_thresholds){
+ replay_core(T,n,ng,bounds,ix,ip,weight,v,last,ge,gi,offsets,events,thresholds,de,di,f,out,onset,stimulus_thresholds);
 }

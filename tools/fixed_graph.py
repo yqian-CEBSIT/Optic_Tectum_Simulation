@@ -34,17 +34,28 @@ def rgc_events(graph, inputs):
     return offsets, indices
 
 
-def simulate(graph, events, thresholds):
+def simulate(graph, events, thresholds, *, stimulus_onset=None, stimulus_thresholds=None):
     bounds = graph['bounds']
     thresholds = np.ascontiguousarray(thresholds, dtype=np.float64)
     if thresholds.shape != (len(bounds)-1,) or np.any(thresholds[:6] != -50):
         raise ValueError('Expected one threshold per population and unmodulated RGCs')
     offsets, indices = events
     counts = np.zeros((len(offsets)-1,2), np.int32)
-    lib.replay(len(counts), len(graph['V']), len(thresholds), bounds, graph['indices'],
+    args = (len(counts), len(graph['V']), len(thresholds), bounds, graph['indices'],
                graph['indptr'], graph['weights'], graph['V'].copy(), graph['t_last'].copy(),
                graph['ge'].copy(), graph['gi'].copy(), offsets, indices, thresholds,
                np.exp(-.1/5), np.exp(-.1/10), factor, counts)
+    if stimulus_onset is None and stimulus_thresholds is None:
+        lib.replay(*args)
+    else:
+        if not isinstance(stimulus_onset,(int,np.integer)) or not 0 <= stimulus_onset < len(counts):
+            raise ValueError('Provide a stimulus onset step inside the recording')
+        active = np.ascontiguousarray(stimulus_thresholds, dtype=np.float64)
+        if active.shape != thresholds.shape or np.any(active[:6] != -50) or not np.isfinite(active).all():
+            raise ValueError('Invalid stimulus thresholds for these populations')
+        lib.replay_stimulus.argtypes = lib.replay.argtypes + [ct.c_int, f64]
+        lib.replay_stimulus.restype = None
+        lib.replay_stimulus(*args, int(stimulus_onset), active)
     return counts
 
 

@@ -4,6 +4,8 @@
 
 The [flexibility replay and panel comparison](Figure4/replay/README.md) includes both original Notebook and Table S3 threshold profiles, ten paired seeds, and an audit of the graded 10° proxy for Figure 5D.
 
+The [updated Figure 5D/I/J and S6A–E panels](Figure5/revision/README.md) include the 16° layer-adjusted BMD input, stimulus-only 5-HT simulations, per-seed results and both figure PDFs.
+
 Curated notebooks, scripts, and input data for the optic tectum simulation analyses used in the manuscript.
 
 This repository is organized around the main figure-level workflows. The code is notebook-centered rather than packaged as a Python module, and the included data files are the local inputs needed to rerun the curated analyses in this folder.

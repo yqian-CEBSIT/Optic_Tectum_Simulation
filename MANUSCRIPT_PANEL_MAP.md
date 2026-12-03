@@ -54,7 +54,7 @@ The [matched 10°/16° replay](Figure4/replay/README.md) includes per-seed trace
 - Manuscript-formula replay script: `Figure4/figure4_bmd_replay.py`
 - Machine-readable Table S3 input: `Figure4/serotonergic_connections.csv`
 - 10-degree BMD input: `Figure4/BD_10.xlsx`, sheet `Sheet1`
-- 16-degree BMD input for Figure S6: `Figure4/BD_16.xlsx`, sheet `smoothed_repaired`
+- Historical 16° BMD replay input: `Figure4/BD_16.xlsx`, sheet `smoothed_repaired`. The [updated S6A–E model panels](Figure5/revision/README.md) use the layer-adjusted workbook in `Figure5/revision/inputs/`.
 
 The replay script implements the STAR Methods threshold formula:
 
@@ -76,8 +76,8 @@ Full Figure 4/S6 runs should use the default 60 s simulation and 30-45 s analysi
 
 Figure 5 combines biological validation panels with model summaries.
 
-- Model replay for Figure 5H/I/J is provided by `Figure5/figure5_model_replay.py`
-- Figure 5D requires an 8° BMD input. The bundled graded mode uses a 10° proxy; its default thresholds cause saturation. See the quantitative check in Figure4/replay.
+- The [current 5D/I/J replay](Figure5/revision/README.md) uses 16° BMD and five historical drives for D, and stimulus-only DL/SL activation with paired Figure 3 controls for I/J. The submitted legend describes 8° BMD for 5D.
+- Historical Figure 5H/I/J and the graded 10° proxy are available in `Figure5/figure5_model_replay.py`. The default 10° proxy saturates at several drives.
 - Figure 5A-C/E-G follow the corresponding experimental validation workflow in the manuscript
 
 ## Figure 6
