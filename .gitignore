@@ -26,3 +26,10 @@ reviewer_controls/tests/__pycache__/
 
 /tools/libfixed_graph.so
 /results/
+
+.DS_Store
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.eps

@@ -1,6 +1,6 @@
 # Figure 5D/I/J and Figure S6A–E
 
-[Figure 5 PDF](results/Figure5_D_I_J.pdf) · [Figure S6 PDF](results/FigureS6_A-E.pdf) · [5I/J paired effects](results/IJ_summary.csv) · [S6B peak times](results/S6B_peak_times.csv)
+[5I/J paired effects](results/IJ_summary.csv) · [S6B peak times](results/S6B_peak_times.csv)
 
 ## 16° BMD input and model interpretation
 
@@ -41,3 +41,5 @@ python Figure5/revision/plot_panels.py --out results/f5s6
 ```
 
 To redraw directly from the deposited tables, run `python Figure5/revision/plot_panels.py`. The BMD table includes the spike-series digest for every condition. The gated table includes full and pre-onset digests for both arms. The simulation checks the accepted Figure 3 control AUCs and checks the threshold switch against uninterrupted simulations at fixed thresholds.
+
+For Figure 5H, run `python Figure5/revision/related_accuracy.py` to plot the paired Figure 2 task readouts, or add `--simulate` to rerun seeds 1–15. This uses the 60 s inputs and a 30–45 s readout. I/J use the separate 30 s noise-recording protocol.

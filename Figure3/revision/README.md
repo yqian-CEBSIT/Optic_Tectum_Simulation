@@ -5,11 +5,12 @@ Run these commands from the repository root to draw Figure 3, Figure S5 and the 
 ```sh
 python Figure3/revision/check_sources.py
 python Figure3/revision/plot_figure3.py --out results/Figure3
+python Figure3/revision/plot_paired_snr.py
 ```
 
 | Panels | Input, unit and comparison |
 |---|---|
-| A/B and H/I | Submitted illustration and input panels, carried over as layout assets. |
+| A/B and H/I | Experimental illustration and input panels remain in the manuscript. The script renders C–G and J–N. |
 | C/J | Intact, six calcium noise levels. Mean-per-cell stimulus AUC at 15–30 s following a 2 s input delay. Both outputs use the same denominator within each task, the five-seed mean clean target AUC. |
 | D/K | Historical family-only / no-TIN SNR with independent graphs and initialization per arm, two-decimal family matrices, unshifted inputs and 0–13 / 13–30 s windows. These illustrative rounds were selected retrospectively. D uses outcome thresholds at the first three levels. K uses similarity to the submitted curves. `data/CDJK_selection/` records selection and full-pool comparisons. Some ratios are undefined. Use the unselected results when discussing frequency or population effects. |
 | S5, E/L | On the same intact Figure 2 graph, retain direct RGC-to-TPN edges and all edges incident on one morphotype. Divide its target SNR by the no-TIN target SNR at the same seed, task and noise. The S5 plate shows the two low levels. E/L show 100 × (mean of the two folds − 1), across seeds 1–15. The tables also retain zero-noise folds and the original low-minus-clean score. |
@@ -36,3 +37,5 @@ python Figure3/revision/replay.py --historical-dk --task looming --nl 0 --arm on
 The simulator saves both TPN populations at every 0.1 ms step. Use a graph from the specified seed if passing `--graph`. The 12 current Excel inputs and canonical matrices are in the parent Figure3 directory. Historical D/K family counts, probabilities and the one workbook with floating-point differences are in `legacy_DK`. Representative complete trajectories for S5, a held-out edge-matched deletion and historical D matched their archived counts exactly at all 300,000 time steps.
 
 For the four F/M conditions, pass `--arm intact`, `target3`, `remaining17` or `I_ns_ablated`. Each ablation removes all incoming and outgoing edges of the specified types on the same intact graph and initialization. The separate S5 arm `I_ns` retains the edges of that single morphotype and the direct RGC-to-TPN pathway. Replay prints AUC per cell; multiply by the target population size to obtain the corresponding workbook AUC.
+
+The [44-type structural profile](plot_structural_profile.py) shows neuron counts, mean out-degree per cell and the total absolute synaptic weight incident to each type. Run `python Figure3/revision/plot_structural_profile.py` to plot it or add `--seed 1` to recompute the measures.

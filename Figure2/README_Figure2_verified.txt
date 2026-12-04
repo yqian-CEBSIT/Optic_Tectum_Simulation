@@ -30,4 +30,4 @@ replot_from_tables.py in verified_results_20261130 re-exports the accepted Top1 
 
 The retired cumulative-ablation program and duplicate inputs are removed. F/I display orders are fixed from the supplied manuscript;
 the order files alone do not establish reproduction of F/I response magnitudes. The shared model is tools/whole_ot_model.py.
-F3 robustness, S4 and S5 are under renewed review and are not validated by this Figure2 release.
+The revised Figure 3 and S5 definitions are in Figure3/revision/README.md.

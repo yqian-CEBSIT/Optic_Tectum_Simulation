@@ -1,5 +1,7 @@
 # Reviewer-control release
 
+For the revised main Figure 6, use [Figure6/README.md](../Figure6/README.md). The tables below document earlier control protocols.
+
 This folder contains the connectivity and ablation controls added during revision. Reusable code is under [`../tools`](../tools), compact path-free outputs are in [`example_results`](example_results), and immutable source tables are in [`source_inputs`](source_inputs). Generated matrices, task JSON files, logs, and work directories are excluded from Git.
 
 The final reviewer-priority runs use 15 paired SNN seeds. These are independent simulation seeds, not biological replicates. All final runs completed without failed task evaluations.

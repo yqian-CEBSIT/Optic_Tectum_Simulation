@@ -30,8 +30,8 @@ def draw(ax, q, task, tests, annotation=True):
         ax.errorbar(x, values.mean(), yerr=values.std(ddof=1)/np.sqrt(15), color='black', capsize=2, lw=.7, zorder=4)
     ax.set_xticks(range(4), ['Intact','Specific\nablation','Non-specific\nablation','Top1 I_ns\nablation'])
     ax.set_ylabel('Accuracy')
-    ax.set_ylim(0, 1.17 if annotation else 1.03)
-    ax.set_yticks(np.linspace(0,1,6))
+    ax.set_ylim(.6, 1.17 if annotation else 1.03)
+    ax.set_yticks([.6,.7,.8,.9,1.])
     ax.set_xlim(-.6,3.6)
     ax.set_title('Looming-evoked TPN-E response' if task=='looming' else 'SMD-evoked TPN-O response',
                  color=COLOR[task], pad=14, fontsize=10)

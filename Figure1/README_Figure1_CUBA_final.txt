@@ -40,5 +40,4 @@ Figure 1 CUBA final / 第一张图定稿代码 — 2026-11-30
 - 原FixedProb小群体固定出度取整行为保留：2个M-cell对应TPN-E→M-cell实际0条边。
   本次只验证TPN输出偏向，不能当作M-cell功能输出已验证。下游没有反馈到TPN。
 - 物理毫秒时钟遵循原Figure1；后续whole-OT历史步索引问题未在本次改动中处理。
-- 全部F3/robustness/组合筛选任务维持暂停；Figure2及原稿文字未改；没有上传GitHub。
 - 已核验的源代码、环境与结果hash见 RELEASE_MANIFEST.json / protocol.json / INDEPENDENT_NOTEBOOK_PARITY.json。

@@ -1,6 +1,6 @@
 # Flexibility in the BMD simulations
 
-This replay tests the computational claim in Figure 4G–J and Figure S6B–E that deep-layer and superficial-layer serotonergic activation shift the two competing TPN outputs in opposite directions. Figure 5D is a separate graded-drive assay with an 8° BMD stimulus.
+This replay tests the computational claim in Figure 4G–J and Figure S6B–E that deep-layer and superficial-layer serotonergic activation shift the two competing TPN outputs in opposite directions. The revised Figure 5D graded-drive assay uses a processed 16° BMD input. The 8° measurement belongs to Figure 5C. See [Figure 5](../../Figure5/revision/README.md).
 
 ## Input and analysis
 
