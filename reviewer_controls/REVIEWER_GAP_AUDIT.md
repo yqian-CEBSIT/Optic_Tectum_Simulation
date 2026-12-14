@@ -1,4 +1,6 @@
-# Final reviewer-gap audit
+# Historical reviewer-gap audit
+
+For the current manuscript panels and statistical comparisons, see [Figure 6](../Figure6/README.md).
 
 Date: 10 September 2026
 

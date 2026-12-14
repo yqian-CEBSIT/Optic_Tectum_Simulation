@@ -94,42 +94,12 @@ def rebuild(g,keys):
         four_block_counts_not_forced=True,all_boundary_edges_exactly_preserved=True,all_states_counts_and_source_weights_exactly_preserved=True)
 
 
-def rewire(g, seed, percent):
-    _,_,s,t,lo,hi=recurrent(g);n=hi-lo;keys=s*n+t
-    original=set(map(int,keys));available=s!=t;negative=g['weights'][lo+s]<0
-    pools=[np.flatnonzero(available&(~negative)),np.flatnonzero(available&negative)]
-    rng=np.random.default_rng(np.random.SeedSequence([20261201,7319,seed,percent]));selected=set();new=[];newset=set()
-    pairs=round(len(keys)*(percent/100)/2);by_class=[round(pairs*len(pools[0])/sum(map(len,pools))),0];by_class[1]=pairs-by_class[0]
-    for pool,count in zip(pools,by_class):
-        accepted=attempts=0
-        while accepted<count:
-            attempts+=1;assert attempts<max(10000,count*100)
-            a,b=map(int,rng.choice(pool,2,replace=False))
-            if a in selected or b in selected or s[a]==s[b] or t[a]==t[b]:continue
-            if s[a]==t[b] or s[b]==t[a]:continue
-            x=int(s[a]*n+t[b]);y=int(s[b]*n+t[a])
-            if x in original or y in original or x in newset or y in newset:continue
-            selected.update([a,b]);new.extend([x,y]);newset.update([x,y]);accepted+=1
-    keep=np.ones(len(keys),bool);keep[list(selected)]=False;updated=np.r_[keys[keep],np.asarray(new,np.int64)]
-    ns=updated//n;nt=updated%n
-    assert len(updated)==len(keys) and len(np.unique(updated))==len(keys)
-    assert np.array_equal(np.bincount(s,minlength=n),np.bincount(ns,minlength=n))
-    assert np.array_equal(np.bincount(t,minlength=n),np.bincount(nt,minlength=n))
-    for sign in [False,True]:
-        a=(g['weights'][lo+s]<0)==sign;b=(g['weights'][lo+ns]<0)==sign
-        assert np.array_equal(np.bincount(t[a],minlength=n),np.bincount(nt[b],minlength=n))
-    graph,audit=rebuild(g,updated)
-    assert block_counts(s,t,g['weights'][lo:hi]<0)==block_counts(ns,nt,g['weights'][lo:hi]<0)
-    audit.update(four_block_counts_not_forced=False,four_block_counts_exactly_preserved=True)
-    assert int((ns==nt).sum())==int((s==t).sum())
-    return graph
-
-
 def graph_for(intact, seed, architecture):
     """Modify only the recurrent block, or remove all incident TIN edges for no_TIN."""
     if architecture == 'biological':
         return intact
     if architecture.startswith('rewire_'):
+        from recurrent import rewire
         return rewire(intact, seed, int(architecture.split('_')[1].removesuffix('pct')))
     _, _, source, target, lo, hi = recurrent(intact)
     n = hi-lo

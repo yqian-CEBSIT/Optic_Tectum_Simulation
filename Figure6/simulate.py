@@ -35,17 +35,24 @@ def thresholds(graph, seed, profile, shuffle, rep):
     return shuffle_thresholds(cell_profiles,graph['bounds'],seed,rep,shuffle)[:,int(profile=='DL')]
 
 
-def evaluate(g, u, seed, arch, endpoint, task=None, nl=None, profile='baseline', shuffle=0, rep=1):
+def evaluate(g, u, seed, arch, endpoint, task=None, nl=None, profile='baseline', shuffle=0, rep=1, events=None):
     threshold=thresholds(g,seed,profile,shuffle,rep)
-    state=[g[k].copy() for k in ('V','t_last','ge','gi','spike')]
-    counts=integrate_threshold(*state,g['indices'],g['indptr'],g['weights'],g['bounds'],u,threshold,0,1)
+    # Precomputed RGC events are valid only when the graph has no recurrent inputs to RGCs.
+    # Heterogeneous modulation within a cell type needs the per-cell threshold solver.
+    by_type = threshold[g['bounds'][:-1]]
+    if events is not None and np.array_equal(np.repeat(by_type, np.diff(g['bounds'])), threshold):
+        from fixed_graph import simulate
+        counts = simulate(g, events, by_type)
+    else:
+        state = [g[k].copy() for k in ('V','t_last','ge','gi','spike')]
+        counts = integrate_threshold(*state,g['indices'],g['indptr'],g['weights'],g['bounds'],u,threshold,0,1)
     r=rates(counts,np.diff(g['bounds'])[-2:])
     row=dict(seed=seed,architecture=arch,endpoint=endpoint,task=task,nl=nl,
              profile=profile,shuffle=shuffle,rep=rep)
     if endpoint=='robustness':
         base=r[:130000].sum(0)*.0001
         signal=r[130000:].sum(0)*.0001
-        snr=np.divide(signal,base,out=np.full(2,np.nan),where=base>0)
+        snr = signal / np.maximum(base, 1.0 / np.diff(g['bounds'])[-2:])
         for j,pop in enumerate(('E','O')):
             row.update({pop+'_signal_AUC':signal[j],pop+'_baseline_AUC':base[j],pop+'_SNR':snr[j]})
     else:

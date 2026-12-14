@@ -22,7 +22,7 @@ Use Python 3.12 and a C++ compiler. Install the verified scientific environment 
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r Figure2/requirements_figure2_verified.txt
+python -m pip install -r requirements.txt -r requirements_plot.txt
 c++ -O3 -ffp-contract=off -shared -fPIC tools/fixed_graph.cpp -o tools/libfixed_graph.so
 ```
 
