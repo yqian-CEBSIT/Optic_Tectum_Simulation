@@ -23,7 +23,7 @@ def drive(task, nl, historical):
     path=HERE/'legacy_DK'/file
     if not (historical and path.is_file()):
         path=F3/file
-    data=pd.read_excel(path)
+    data=pd.read_excel(path, header=None, names=['Time', 'RGC_SO', 'RGC_S12', 'RGC_S34', 'RGC_S56', 'RGC_SGC', 'RGC_SAC'])
     t=data.Time.to_numpy()
     x=data.iloc[:,1:7].to_numpy(float)
     dt=np.median(np.diff(t))
@@ -50,7 +50,7 @@ def revised_graph(g,names,task,arm,seed):
         keep=no_tin
     elif arm=='I_ns_ablated':
         # Remove both incoming and outgoing I_ns edges on the paired intact graph.
-        # Passing the morphotype name alone selects the S5 single-type assay.
+        # Passing the morphotype name alone selects the S4 single-type assay.
         keep=(cat[src]!='I_ns') & (cat[dst]!='I_ns')
     elif arm in names[6:-2]:
         keep=no_tin | (cat[src]==arm) | (cat[dst]==arm)

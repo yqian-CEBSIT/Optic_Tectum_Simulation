@@ -23,9 +23,10 @@ COLORS = ["#333333", "#e300d6", "#828282", "#8064a2"]
 
 def read_ablation_data():
     """One Excel row per task, seed, noise level and arm, in population AUC units."""
-    raw = pd.read_excel(WORKBOOK, sheet_name="分噪声数据", header=5, usecols="B:G", nrows=240)
-    raw = raw.rename(columns={"任务": "task", "Seed": "seed", "噪声水平": "nl", "条件": "arm",
-                              "刺激期 AUC": AUC[0], "基线 AUC": AUC[1]})
+    # Columns are task (0 Looming, 1 SMD), seed, noise, arm (0–3 in ARMS order), evoked and baseline AUC.
+    raw = pd.read_excel(WORKBOOK, header=None, names=["task","seed","nl","arm",*AUC])
+    raw["task"] = raw.task.map({0: "looming", 1: "smd"})
+    raw["arm"] = raw.arm.map(dict(enumerate(ARMS)))
     keys = ["task", "seed", "nl", "arm"]
     expected = pd.MultiIndex.from_product([TASKS, range(401, 416), [.01, .05], ARMS], names=keys)
     raw = raw.set_index(keys, verify_integrity=True)

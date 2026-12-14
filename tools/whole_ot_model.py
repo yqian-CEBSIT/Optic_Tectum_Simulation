@@ -95,7 +95,7 @@ def infer_target_pathway(data_path: Path, explicit_target: str | None) -> str:
 
 
 def load_channel_inputs(config: SimulationConfig) -> tuple[np.ndarray, tuple[bm.Array, ...]]:
-    data = pd.read_excel(config.data_path, sheet_name=config.data_sheet)
+    data = pd.read_excel(config.data_path, header=None, names=['Time', 'RGC_SO', 'RGC_S12', 'RGC_S34', 'RGC_S56', 'RGC_SGC', 'RGC_SAC'], sheet_name=config.data_sheet)
     time_points = data["Time"].to_numpy(dtype=float)
     calcium_signals = data.iloc[:, 1:7].to_numpy(dtype=float)
     dt_data = float(np.median(np.diff(time_points)))

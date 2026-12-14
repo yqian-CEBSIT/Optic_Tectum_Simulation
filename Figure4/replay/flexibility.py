@@ -1,4 +1,4 @@
-"""Matched 60 s BMD simulations. See README.md for inputs and seed definitions."""
+"""Compute 30–45 s AUC and (E − O)/(E + O) in paired 60 s BMD runs."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -16,8 +16,10 @@ from fixed_graph import rates, rgc_events, simulate
 
 
 def drive(degrees, sheet=None, *, workbook=None):
+    # The Figure 4 16° sensitivity input repairs 24.6–29.7 s from pre-20 s baseline,
+    # smooths with a 9-point Hann window and blends onset at 29.7–31.1 s (power 1.8).
     sheet = sheet or ('Sheet1' if degrees==10 else 'smoothed_repaired')
-    raw = pd.read_excel(workbook if workbook is not None else F4/f'BD_{degrees}.xlsx',sheet_name=sheet)
+    raw = pd.read_excel(workbook if workbook is not None else F4/f'BD_{degrees}.xlsx', header=None, names=['Time', 'RGC_SO', 'RGC_S12', 'RGC_S34', 'RGC_S56', 'RGC_SGC', 'RGC_SAC'], sheet_name=sheet)
     t = raw.Time.to_numpy(float)
     calcium = raw.iloc[:,1:7].to_numpy(float)
     if not np.isfinite(calcium).all() or not (np.diff(t)>0).all():

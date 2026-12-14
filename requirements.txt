@@ -1,2 +1,14 @@
-# Install the environment used by the figure-level simulations.
--r Figure2/requirements_figure2_verified.txt
+brainpy==2.4.4
+brainpy-datasets==0.0.0.6
+jax==0.4.20
+jaxlib==0.4.20
+ml-dtypes==0.5.4
+numba==0.59.1
+matplotlib==3.8.2
+numpy==1.26.4
+pandas==2.3.3
+scipy==1.11.4
+llvmlite==0.42.0
+openpyxl==3.1.5
+pillow
+pypdf

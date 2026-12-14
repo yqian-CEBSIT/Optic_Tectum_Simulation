@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 from numba import njit
 
+# This series uses the recurrent scope selected after comparing rewiring scopes.
 RATES = (0, 1, 2, 5, 10, 50)
 TABLE = Path(__file__).resolve().parent / "data" / "recurrent_graphs.csv"
 PLAN = pd.read_csv(TABLE).set_index(["seed", "rate"], verify_integrity=True)

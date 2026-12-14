@@ -106,7 +106,7 @@ def figure_s6(book, bmd, traces, out):
     bottom = layout[1].subgridspec(1,3,width_ratios=[1,.94,1.74],wspace=.50)
     a = fig.add_subplot(top[0])
     label(a,"A","16° BMD · model input")
-    calcium = pd.read_excel(book,sheet_name="smoothed_repaired")
+    calcium = pd.read_excel(book, header=None, names=['Time', 'RGC_SO', 'RGC_S12', 'RGC_S34', 'RGC_S56', 'RGC_SGC', 'RGC_SAC'], sheet_name="smoothed_repaired")
     offsets = np.arange(5,-1,-1)*.52
     a.axvspan(0,15,color=".94")
     for col,offset in zip(calcium.columns[1:],offsets):

@@ -36,11 +36,11 @@ def main():
     names=pd.read_csv(F4/'neuron_number.csv').Type
     csv=pd.read_csv(HERE/'notebook_thresholds.csv').pivot(index='population',columns='profile',values='threshold_mV').loc[names]
     records=[]
-    for subtype,cell in [('baseline',5),('SL',13),('DL',19)]:
+    for subtype,cell in [('baseline',3),('SL',9),('DL',13)]:
         full=read_thresholds('F4_BD_Total.ipynb',cell,names)
         np.testing.assert_array_equal(full,csv['baseline' if subtype=='baseline' else subtype+'_5HT_activation'])
         if subtype=='baseline':continue
-        for block,i in ({'TPN_O':6,'TPN_E':7,'i_TIN':8} if subtype=='SL' else {'TPN_E':12,'TPN_O':13,'e_TIN':14,'i_TIN':15}).items():
+        for block,i in ({'TPN_O':2,'TPN_E':3,'i_TIN':4} if subtype=='SL' else {'TPN_E':5,'TPN_O':6,'e_TIN':7,'i_TIN':8}).items():
             mask=names.str.startswith({'e_TIN':'E_','i_TIN':'I_'}.get(block,block))
             expected=np.where(mask,-50.,full)
             observed=read_thresholds('F4_BD_remove.ipynb',i,names)

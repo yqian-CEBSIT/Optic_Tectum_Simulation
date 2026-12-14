@@ -7,6 +7,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
+# The paper_order CSVs transcribe the displayed F/I labels, independently of simulated AUC.
 DATA = Path(__file__).with_name('verified_results_20261130')
 COLORS = {'looming':'#ff7900','smd':'#00aaca'}
 POP = {'looming':'TPN-E','smd':'TPN-O'}

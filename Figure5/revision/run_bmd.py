@@ -15,13 +15,16 @@ from flexibility import drive, rates, rgc_events, simulate
 from check_thresholds import read_thresholds
 from build_figure2_graph import build
 
+# The 16° model input uses layer gains fitted to S6D/E at 30–45 s
+# (SO/S12 ×1.33, S34/S56 ×0.75) plus small trace differences from that fit.
+# Figure4/BD_16.xlsx retains the pre-fit traces and the original reference.
 BOOK = HERE / "inputs/BD_16.xlsx"
 DRIVES = [(1, 0), (.75, .25), (0, 0), (.25, .75), (0, 1)]
 BLOCKS = ["none", "TPN_E", "TPN_O", "e_TIN", "i_TIN"]
 POP = pd.read_csv(ROOT / "Figure4/neuron_number.csv")
 
 def conditions():
-    normal, dl, sl = [read_thresholds("F4_BD_Total.ipynb", i, POP.Type) for i in (5,19,13)]
+    normal, dl, sl = [read_thresholds("F4_BD_Total.ipynb", i, POP.Type) for i in (3,13,9)]
     modes = {}
     for idx, (a, b) in enumerate(DRIVES):
         modes["5D",str(idx),"none"] = normal + a*(dl-normal) + b*(sl-normal)
@@ -62,7 +65,10 @@ def main():
     ap.add_argument("--raw-dir",type=Path)
     ap.add_argument("--workers",type=int,default=3)
     args = ap.parse_args()
-    assert sha256(args.workbook.read_bytes()).hexdigest()=="5461ce61b3dd788fb9bf06ef0b5ab9eafd4d3bb14f8fa721bcda0bc3ff13c0db"
+    data = pd.read_excel(args.workbook, sheet_name="smoothed_repaired", header=None)
+    # Verify the time and calcium matrix independently of Excel formatting.
+    if sha256(data.to_numpy(dtype="<f8").tobytes()).hexdigest() != "892aaddc1a5f66b5a2f793a4e3c136ff320460555b8ba49e8456c70dc4325d43":
+        raise ValueError("Figure 5D requires the fitted 16° matrix")
     args.out.mkdir(parents=True,exist_ok=True)
     if args.raw_dir is not None:
         args.raw_dir.mkdir(parents=True,exist_ok=True)

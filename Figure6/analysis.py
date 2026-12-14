@@ -31,6 +31,7 @@ def seed_snrs():
     auc = raw[['stimulus_AUC', 'baseline_AUC']].to_numpy()
     if not np.isfinite(auc).all() or (auc < 0).any():
         raise ValueError('Invalid AUC')
+    # B/E/H use the 13–30 s AUC and a 0–13 s baseline floored at one spike per population.
     raw['SNR'] = raw.stimulus_AUC / np.maximum(raw.baseline_AUC, 1.0 / raw.N)
     # Average the two ratios within seed, before aggregating tasks or networks.
     wide = raw.pivot(index=cols[:-1], columns='level', values='SNR')

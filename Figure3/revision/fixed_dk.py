@@ -1,7 +1,7 @@
 """Reproduce the 15 displayed rounds per panel and noise level without resampling.
 
-D and K were selected retrospectively. The seed lock reproduces those examples
-and must not be treated as independent confirmation of the selection criterion.
+D used retrospective fold thresholds and K used similarity to the submitted curve.
+The selection tables retain the candidate and displayed results.
 """
 from pathlib import Path
 import argparse

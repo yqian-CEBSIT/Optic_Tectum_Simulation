@@ -1,4 +1,4 @@
-"""Redraw the computational figures from the supplied tables without simulation."""
+"""Run python redraw.py to calculate and plot Figures 1–6, S4 and S6 from the saved tables."""
 import os
 from pathlib import Path
 import shutil

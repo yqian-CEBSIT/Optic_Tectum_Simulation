@@ -1,4 +1,4 @@
-"""Figure 5I/J. Apply the task-specific 5-HT thresholds only from 15 to 30 s."""
+"""Figure 5J/K. Apply the task-specific 5-HT thresholds only from 15 to 30 s."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256

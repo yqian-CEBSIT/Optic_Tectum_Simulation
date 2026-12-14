@@ -14,7 +14,7 @@ out = Path('results/Figure4')
 out.mkdir(parents=True, exist_ok=True)
 audit = pd.read_csv(src/'replay/results/Figure4_BMD10_recheck_20261206.csv')
 assert audit.matches_full_TPN_trace.all() and len(audit)==110
-ca=pd.read_excel(src/'BD_10.xlsx',sheet_name='Sheet1')
+ca=pd.read_excel(src/'BD_10.xlsx',header=None, names=['Time', 'RGC_SO', 'RGC_S12', 'RGC_S34', 'RGC_S56', 'RGC_SGC', 'RGC_SAC'], sheet_name='Sheet1')
 layers=['SO','S12','S34','S56','SGC','SAC']
 assert ca.columns.tolist()==['Time']+['RGC_'+s for s in layers] and ca.shape==(300,7)
 trace=pd.read_csv(src/'replay/results/traces_100ms.csv.gz').query("degrees==10 and sheet=='Sheet1' and profile in ['shared','notebook']")

@@ -59,7 +59,7 @@ def _prepare_rgc_inputs_cached(
     calcium_tau_s: float,
     smoothing_window_s: float,
 ) -> np.ndarray:
-    data = pd.read_excel(excel_path, header=0, sheet_name=sheet_name)
+    data = pd.read_excel(excel_path, header=None, names=['Time', 'RGC_SO', 'RGC_S12', 'RGC_S34', 'RGC_S56', 'RGC_SGC', 'RGC_SAC'], sheet_name=sheet_name)
     time_points = data["Time"].values
     calcium_signals = data.iloc[:, 1:7].values
 

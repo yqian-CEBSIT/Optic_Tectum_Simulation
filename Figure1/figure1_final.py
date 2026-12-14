@@ -213,7 +213,7 @@ def export_figures(out):
     save(fig,'Figure1_IJ_CUBA_final')
     save_json(out/'EXPORT_COMPLETE.json',dict(complete=True,source_hashes=source_hashes(),seeds=15,
         paper_seeds=CONFIG['paper_seeds'],changed_panels=['G','I','J'],J_calculated_before_display_scaling=True,
-        main_J_aggregation=CONFIG['main_J'],all45_raw_results_verified=True))
+        main_J_aggregation='AUC fraction of the first five mean traces',all45_raw_results_verified=True))
     return pd.DataFrame(areas)
 
 

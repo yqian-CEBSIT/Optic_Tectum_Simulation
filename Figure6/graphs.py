@@ -123,6 +123,7 @@ def graph_for(intact, seed, architecture):
             block=matrix.loc[types,types].to_numpy()
             matrix.loc[types,types]=rng_for(seed,13).permutation(block.ravel()).reshape(block.shape)
         elif architecture in ('threshold_1um','threshold_4um'):
+            # The 4 µm sensitivity matrix includes 12 rule-based edits in cutoff_4um_revisions.csv.
             folder = ROOT/'Figure6/data' if architecture=='threshold_4um' else ROOT/'reviewer_controls/source_inputs'
             block=pd.read_csv(folder/f'{architecture}_tin.csv',index_col=0)
             matrix.loc[types,types]=block.loc[types,types]
