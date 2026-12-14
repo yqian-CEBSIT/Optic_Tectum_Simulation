@@ -1,6 +1,6 @@
-# Figure 5D/I/J and Figure S6A–E
+# Figure 5D/I/J/K and Figure S6A–E
 
-[5I/J paired effects](results/IJ_summary.csv) · [S6B peak times](results/S6B_peak_times.csv)
+[5J/K paired effects](results/IJ_summary.csv) · [S6B peak times](results/S6B_peak_times.csv)
 
 ## 16° BMD input and model interpretation
 
@@ -12,7 +12,7 @@ The processed model input derives from a sensitivity analysis that fitted layer 
 
 S6B averages seeds 1–5 and bins the centered 1 s rate into 100 ms samples. Both pathways share a single scale per condition. The Normal TPN-E, DL TPN-E and SL TPN-O peaks occur 15.35, 16.05 and 14.95 s after onset. Peaks estimated from the submitted figure occur at approximately 18.80, 19.31 and 18.19 s. The plot uses actual simulation time. S6C–E use seeds 1–10. S6E blocks 5-HT action by restoring the selected populations’ baseline thresholds. The SL notebook profile gives e-TINs their baseline thresholds already.
 
-## Stimulus-only activation in 5I and 5J
+## Stimulus-only activation in 5J and 5K
 
 These panels use the four Figure 3 Looming/SMD input workbooks per task, the 2 s input shift, gain 65, two-decimal connectivity and fixed seeds 1–5. Each pair shares its graph, initial state and RGC drive. Both runs start with all thresholds at −50 mV. In the activated run only, thresholds switch on the same continuous timeline at 15 s, lasting until the recording ends at 30 s. Looming uses the DL profile and reads TPN-E. SMD uses the SL profile and reads TPN-O. This is a revised stimulation protocol. The archived 5-HT notebook applied its thresholds from initialization.
 
@@ -42,4 +42,4 @@ python Figure5/revision/plot_panels.py --out results/f5s6
 
 To redraw directly from the deposited tables, run `python Figure5/revision/plot_panels.py`. The BMD table includes the spike-series digest for every condition. The gated table includes full and pre-onset digests for both arms. The simulation checks the accepted Figure 3 control AUCs and checks the threshold switch against uninterrupted simulations at fixed thresholds.
 
-For Figure 5H, run `python Figure5/revision/related_accuracy.py` to plot the paired Figure 2 task readouts, or add `--simulate` to rerun seeds 1–15. This uses the 60 s inputs and a 30–45 s readout. I/J use the separate 30 s noise-recording protocol.
+For Figure 5I, run `python Figure5/revision/related_accuracy.py` to plot the paired Figure 2 task readouts, or add `--simulate` to rerun seeds 1–15. This uses the 60 s inputs and a 30–45 s readout. J/K use the separate 30 s noise-recording protocol.

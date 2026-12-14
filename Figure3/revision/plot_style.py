@@ -29,8 +29,8 @@ def letter(ax, text, x=-.058):
 
 
 def rank_plot(ax, frame, col, sem, ref, ylabel, highlight=None, small=False):
-    sort_key = frame[col].round(12)
-    data = frame.assign(value_for_order=sort_key).sort_values(['value_for_order','matrix_order'])
+    tie_key = 'display_order' if 'display_order' in frame else 'matrix_order'
+    data = frame.sort_values([col, tie_key])
     x = np.arange(len(data))
     ax.axhline(ref,ls=(0,(2.3,2.3)),lw=.65,color='.46',zorder=0)
     ax.errorbar(x,data[col],yerr=data[sem],fmt='none',ecolor='.20',elinewidth=.7,capsize=1.2,zorder=2)

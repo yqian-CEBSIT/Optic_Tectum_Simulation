@@ -56,8 +56,8 @@ def figure5(bmd, ij, out):
     right.axhline(0,lw=.6,c=".8",ls=":",zorder=0)
     ax.legend(handles=curves,frameon=False,ncol=3,loc="upper center",fontsize=7,
               handlelength=1.3,columnspacing=.9)
-    for axis,task,title,target,activation,c,p in [(ai,"looming","Looming","TPN-E","DL",E,"I"),
-                                                   (aj,"smd","SMD","TPN-O","SL",O,"J")]:
+    for axis,task,title,target,activation,c,p in [(ai,"looming","Looming","TPN-E","DL",E,"J"),
+                                                   (aj,"smd","SMD","TPN-O","SL",O,"K")]:
         label(axis,p,f"{title}-evoked {target}")
         for cond,col,name in [("stimulus_only",c,f"With {activation} activation"),
                               ("control",GRAY,f"Without {activation} activation")]:
@@ -71,9 +71,9 @@ def figure5(bmd, ij, out):
         axis.legend(frameon=False,fontsize=7,loc="upper right",handlelength=1.3,
                     borderaxespad=.1,labelspacing=.25)
     fig.text(.06,.13,"D   TPN folds use the same seed’s Normal AUC. PI = (E − O)/(E + O) from unscaled AUCs. Mean ± SEM, 10 networks.",fontsize=8)
-    fig.text(.06,.073,"I, J   5-HT is active only at 15–30 s. Both curves use the unactivated, zero-noise SNR of the same seed as reference. Mean ± SEM, 5 networks.",fontsize=8)
-    fig.text(.06,.023,"D uses the processed 16° layer traces calibrated to S6D/E. I and J use the Figure 3 Looming and SMD recordings.",fontsize=8)
-    fig.savefig(out/"Figure5_D_I_J.pdf")
+    fig.text(.06,.073,"J, K   5-HT is active only at 15–30 s. Both curves use the unactivated, zero-noise SNR of the same seed as reference. Mean ± SEM, 5 networks.",fontsize=8)
+    fig.text(.06,.023,"D uses the processed 16° layer traces calibrated to S6D/E. J and K use the Figure 3 Looming and SMD recordings.",fontsize=8)
+    fig.savefig(out/"Figure5_D_J_K.pdf")
     plt.close(fig)
 
 def s6_statistics(d, out):

@@ -1,4 +1,4 @@
-"""Figure 5H. Compare control accuracy with DL activation for Looming and SL activation for SMD."""
+"""Figure 5I. Compare control accuracy with DL activation for Looming and SL activation for SMD."""
 import argparse
 from pathlib import Path
 import sys
@@ -53,8 +53,8 @@ def draw(data,out):
             ax.text(x.mean(),y,'***' if p<.001 else '**' if p<.01 else '*' if p<.05 else 'ns',ha='center')
         ticks.extend([f'{task.upper() if j else "Looming"}\nControl',active+' 5-HT'])
     ax.spines[['top','right']].set_visible(False)
-    ax.set(xticks=[0,1,3,4],xticklabels=ticks,ylabel='Accuracy',ylim=(0,1.12),title='H    Stimulus-specific 5-HT activation')
-    fig.savefig(out/'Figure5H.pdf')
+    ax.set(xticks=[0,1,3,4],xticklabels=ticks,ylabel='Accuracy',ylim=(0,1.12),title='I    Stimulus-specific 5-HT activation')
+    fig.savefig(out/'Figure5I.pdf')
     plt.close(fig)
 
 if __name__=='__main__':

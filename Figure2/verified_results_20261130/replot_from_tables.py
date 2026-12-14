@@ -41,8 +41,8 @@ def draw(ax, q, task, tests, annotation=True):
             bracket(ax,x1,x2,y,.014,p)
 
 def plot(q, tests):
-    dest = O/'figures'
-    dest.mkdir(exist_ok=True)
+    dest = Path('results/Figure2/Top1')
+    dest.mkdir(parents=True,exist_ok=True)
     for annotation in [False, True]:
         suffix = '_with_statistics' if annotation else ''
         fig, axs = plt.subplots(1,2,figsize=(8.8,3.8))

@@ -1,4 +1,4 @@
-"""Recalculate Figure 3 C/D/J/K curves, the S5 folds and E/L scores from condition tables."""
+"""Recalculate Figure 3 C/D/J/K curves, the S4 folds and E/L scores from condition tables."""
 from pathlib import Path
 import numpy as np
 import pandas as pd
