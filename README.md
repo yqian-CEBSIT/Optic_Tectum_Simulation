@@ -1,0 +1,16 @@
+# Optic tectum simulations
+
+This repository contains the code and data used to reproduce the simulations in *A tectal reservoir implements adaptive visuomotor transformation via serotonergically coordinated push-pull-like mechanisms*.
+
+## Run a simulation
+
+Use Python 3.12 and a C++17 compiler. From the repository root, run the following commands for Figure 1.
+
+```bash
+python -m pip install -r requirements.txt
+python Figure1/run.py
+```
+
+For other figures, replace `Figure1` with `Figure2` through `Figure6`. The Figure 3 and Figure 5 scripts also cover Figures S4 and S6, respectively.
+
+Each figure folder contains a script and its input data. The scripts write results to `results/Source_data.xlsx`. The [source data](Source_data.xlsx) in the repository root are provided for comparison.
