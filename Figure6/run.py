@@ -17,7 +17,7 @@ READOUTS = ['TPN-E','TPN-O']
 PLAN = pd.DataFrame(matrix(6,'rewiring'),columns=['seed','swap_seed','rate','changed','mixed'])
 SEEDS = list(map(int,PLAN.seed.unique()))
 PLAN = PLAN.set_index(['seed','rate'])
-# Scope chosen after comparing rewiring designs. Preserve signed source weights and both degrees.
+
 
 @njit(cache=True, nogil=True)
 def _switch(source, target, occupied, pool, negative, pairs, rng_seed):

@@ -30,8 +30,6 @@ def cj(n):
 
 
 def dk(n):
-    # Retrospective D selection: first 15 e-TIN folds <1.5 at 0 or >2 at .01/.05.
-    # K rounds were selected for curve similarity. Zero baselines give undefined ratios.
     tables = [matrix(3,k) for k in 'NEI']
     cells = matrix(3,'cells').astype(int).T
     rows = []

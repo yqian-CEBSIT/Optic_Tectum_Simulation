@@ -13,7 +13,6 @@ DRIVES = [(1,0), (.75,.25), (0,0), (.25,.75), (0,1)]
 
 
 def bmd(g, seed, traces):
-    # 16° input fitted to S6D/E: SO/S12 ×1.33, S34/S56 ×0.75 at 30–45 s plus small trace edits.
     ev = rgc_events(g,calcium(5,'BD_16'))
     modes = {('5D',str(i),'none'):NORMAL+a*(TH['DL']-NORMAL)+b*(TH['SL']-NORMAL)
              for i,(a,b) in enumerate(DRIVES)}
