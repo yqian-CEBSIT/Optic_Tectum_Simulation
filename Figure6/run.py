@@ -1,10 +1,12 @@
 """Figure 6A–I. Topology, distance cutoff and recurrent TIN rewiring."""
 from pathlib import Path
+import argparse
 import sys
 import random
 import numpy as np
 import pandas as pd
 from numba import njit
+from scipy.stats import wilcoxon
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from model import (PROB, CELLS, TASKS, auc, build, calcium, matrix, noise, pi, profiles,
@@ -216,14 +218,28 @@ def performance(g, ev):
     return e[0]/sum(e), o[1]/sum(o), pi(*dl), pi(*sl)
 
 
-def simulate_panels(n):
+def low_noise_drives(g):
+    # As in Figure 3F/M, shift the 13 s calcium onset to 15 s.
+    return {(t,nl):rgc_events(g,noise(t,nl)) for t in TASKS for nl in (.01,.05)}
+
+
+def low_noise_rows(seed,name,graph,task,nl,events):
+    # The shared SNR uses 0–15 s baseline and 15–30 s evoked AUC.
+    y,b,r = snr(response(graph,events))
+    return [(seed,name,task,nl,pop,CELLS[k-2],y[k],b[k],r[k])
+            for k,pop in enumerate(READOUTS)]
+
+
+def simulate_panels(n, beh_only=False):
     ac, df, low, gi = [], [], [], []
     arches = list(dict.fromkeys([*NETWORKS,*CUTOFFS.values(),'no_TIN']))
-    for seed in [*range(1,n+1),*SEEDS[:n]]:
+    seeds = SEEDS[:n] if beh_only else [*range(1,n+1),*SEEDS[:n]]
+    for seed in seeds:
         g = build(seed)
-        ev = {t:rgc_events(g,visual(t)) for t in TASKS}
-        ev['BMD'] = rgc_events(g,calcium(4,'BD_10'))
-        if seed <= 15:
+        if not beh_only:
+            ev = {t:rgc_events(g,visual(t)) for t in TASKS}
+            ev['BMD'] = rgc_events(g,calcium(4,'BD_10'))
+        if seed not in SEEDS:
             values = {}
             for name in arches:
                 l,s,d,v = performance(graph_for(g,seed,name),ev)
@@ -233,21 +249,22 @@ def simulate_panels(n):
             for um,name in CUTOFFS.items():
                 df.extend([(seed,um,'TIN',*values[name]),(seed,um,'no_TIN',*values['no_TIN'])])
         else:
-            drives = {(t,nl):rgc_events(g,noise(t,nl,True)) for t in TASKS for nl in (.01,.05)}
+            drives = low_noise_drives(g)
             for name in dict.fromkeys([*arches,*REWIRES.values()]):
                 a = graph_for(g,seed,name)
-                if name in REWIRES.values():
+                if not beh_only and name in REWIRES.values():
                     rate = next(r for r,k in REWIRES.items() if k==name)
                     l,s,d,v = performance(a,ev)
                     gi.append((seed,rate,l,s,d,v,d-v))
                 for (t,nl),u in drives.items():
-                    y,b,r = snr(response(a,u),130000)
-                    for k,pop in enumerate(READOUTS):
-                        low.append((seed,name,t,nl,pop,CELLS[k-2],y[k],b[k],r[k]))
+                    low.extend(low_noise_rows(seed,name,a,t,nl,u))
+    raw = pd.DataFrame(low,columns='seed network stimulus level population N stimulus_AUC baseline_AUC SNR'.split())
+    if beh_only:
+        return {'6BEH_AUC':raw}
     metrics = 'looming smd two_task_mean DL SL span'
     return {'6AC':pd.DataFrame(ac,columns=('seed architecture '+metrics).split()),
             '6DF':pd.DataFrame(df,columns=('seed threshold_um arm '+metrics).split()),
-            '6BEH_AUC':pd.DataFrame(low,columns='seed network stimulus level population N stimulus_AUC baseline_AUC SNR'.split()),
+            '6BEH_AUC':raw,
             '6GI':pd.DataFrame(gi,columns='seed rate looming smd DL SL span'.split())}
 
 
@@ -257,17 +274,57 @@ def summarize(raw):
     means = raw.groupby(idx,as_index=False).SNR.mean()
     target = means.population == means.stimulus.map(dict(zip(TASKS,READOUTS)))
     b = means[target & means.network.isin(NETWORKS)].groupby(idx[:2],as_index=False).SNR.mean()
-    out = {'6B':b}
+    b['order'] = b.network.map(NETWORKS.index)
+    out = {'6B':b.sort_values(['seed','order']).drop(columns='order')}
     for key,lookup,col in [('6E',CUTOFFS,'cutoff_um'),('6H',REWIRES,'rate')]:
-        x = means[means.network.isin(lookup.values())].copy()
+        # 6E shows both outputs. 6H compares each target with its paired 0% network.
+        data = means[target] if key == '6H' else means
+        x = data[data.network.isin(lookup.values())].copy()
         x[col] = x.pop('network').map({v:k for k,v in lookup.items()})
-        out[key] = x[['seed',col,'stimulus','population','SNR']]
+        out[key] = x.sort_values(['seed','stimulus',col,'population'])[['seed',col,'stimulus','population','SNR']]
     return out
 
 
+def paired_pvalues(raw, panel_b):
+    """Two-sided signed-rank tests, with Holm correction within each panel."""
+    def holm(diffs):
+        p = pd.Series({k:wilcoxon(d,method='exact').pvalue for k,d in diffs.items()})
+        ranked = p.sort_values() * np.arange(len(p),0,-1)
+        return ranked.cummax().clip(upper=1).reindex(p.index)
+
+    b = panel_b.pivot(index='seed',columns='network',values='SNR')
+    x = raw.pivot_table(index='seed',columns=['stimulus','population','network'],
+                        values='SNR',aggfunc='mean')
+    db = {net:b.biological-b[net] for net in NETWORKS[1:]}
+    de, dh, controls_b, controls_e = {}, {}, {}, {}
+    for task,pop,alternate in zip(TASKS,READOUTS,reversed(READOUTS)):
+        target = x[task,pop]
+        other = x[task,alternate]
+        for um,net in CUTOFFS.items():
+            de[f'{task} {um} um'] = target[net]-other[net]
+            controls_b[f'{task} {um} um'] = target[net]-target.no_TIN
+        for rate,net in REWIRES.items():
+            if rate == 0:
+                continue
+            key = f'{task} {rate}%'
+            dh[key] = target[net]-target.biological
+            if rate in (1,2,5,10):
+                controls_b[key] = dh[key]
+                controls_e[key] = target[net]-other[net]
+    # Keep the original control comparisons in the B/E families (17/14 tests).
+    return {'6B':holm(db | controls_b).loc[list(db)],
+            '6E':holm(de | controls_e).loc[list(de)], '6H':holm(dh)}
+
+
 if __name__ == '__main__':
-    n = int(sys.argv[1]) if len(sys.argv)>1 else 15
-    if not 1 <= n <= 15:
-        raise ValueError('Expected 1–15 paired networks')
-    tables = simulate_panels(n)
-    save({**tables,**summarize(tables['6BEH_AUC'])})
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('n', type=int, nargs='?', default=15, choices=range(1,16))
+    parser.add_argument('--beh', action='store_true', help='Run only the low-noise panels B, E and H')
+    args = parser.parse_args()
+    tables = simulate_panels(args.n, args.beh)
+    raw = tables['6BEH_AUC']
+    tables.update(summarize(raw))
+    save(tables)
+    if args.n == len(SEEDS):
+        for panel,p in paired_pvalues(raw,tables['6B']).items():
+            print(panel,'Holm-adjusted P',p.to_string(),sep='\n')
