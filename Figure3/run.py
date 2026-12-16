@@ -33,7 +33,6 @@ def dk(n):
     tables = [matrix(3,k) for k in 'NEI']
     cells = matrix(3,'cells').astype(int).T
     rows = []
-    # Columns: task, noise, round, no-TIN seed, e-TIN seed, i-TIN seed.
     plan = pd.DataFrame(matrix(3,'seeds')).groupby([0,1]).head(n)
     for j,nl,r,*seeds in plan.to_numpy():
         j = int(j)

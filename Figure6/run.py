@@ -23,7 +23,6 @@ PLAN = PLAN.set_index(['seed','rate'])
 
 @njit(cache=True, nogil=True)
 def _switch(source, target, occupied, pool, negative, pairs, rng_seed):
-    """Exchange two targets per accepted draw, without replacing either edge twice."""
     np.random.seed(rng_seed)
     updated = target.copy()
     remaining = len(pool)
@@ -42,7 +41,6 @@ def _switch(source, target, occupied, pool, negative, pairs, rng_seed):
             if x == y or u == v or x == v or y == u or occupied[x, v] or occupied[y, u]:
                 continue
             updated[i], updated[j] = v, u
-            # Keep every original edge reserved, including edges already replaced.
             occupied[x, v] = occupied[y, u] = 2
             mixed += negative[x] != negative[y]
             pool[b] = pool[remaining - 1]
@@ -88,7 +86,6 @@ def rng_for(seed, tag):
     return np.random.default_rng(np.random.SeedSequence([20261201, seed, tag, 48819]))
 
 def uniform_undirected(n, m, rng):
-    """Uniform simple G(n,m), sampled without replacement, no loops."""
     assert 0 <= m <= n * (n - 1) // 2
     keys = np.empty(0, np.int64)
     while len(keys) < m:
@@ -101,7 +98,6 @@ def uniform_undirected(n, m, rng):
     return (keys // n, keys % n)
 
 def ba_undirected(n, m, seed, rng):
-    """Standard preferential attachment, initial(m+1)-node star, no repairs."""
     assert 1 <= m < n
     prng = random.Random(int(seed))
     s = [0] * m
@@ -176,7 +172,6 @@ def rebuild(g, keys):
     return new
 
 def graph_for(intact, seed, architecture):
-    """Modify only the recurrent block, or remove all incident TIN edges for no_TIN."""
     if architecture == 'biological':
         return intact
     if architecture.startswith('rewire_'):
@@ -202,7 +197,6 @@ def graph_for(intact, seed, architecture):
         if architecture == 'matrix_shuffled':
             tin[:] = rng_for(seed, 13).permutation(tin.ravel()).reshape(tin.shape)
         elif architecture in ('threshold_1um', 'threshold_4um'):
-            # The 4 µm input includes 12 rule-based revisions (Source_data, 6_cutoff_edits).
             tin[:] = matrix(6, architecture.replace('threshold', 'cutoff'))
         else:
             raise ValueError(architecture)
@@ -219,12 +213,10 @@ def performance(g, ev):
 
 
 def low_noise_drives(g):
-    # As in Figure 3F/M, shift the 13 s calcium onset to 15 s.
     return {(t,nl):rgc_events(g,noise(t,nl)) for t in TASKS for nl in (.01,.05)}
 
 
 def low_noise_rows(seed,name,graph,task,nl,events):
-    # The shared SNR uses 0–15 s baseline and 15–30 s evoked AUC.
     y,b,r = snr(response(graph,events))
     return [(seed,name,task,nl,pop,CELLS[k-2],y[k],b[k],r[k])
             for k,pop in enumerate(READOUTS)]
@@ -269,7 +261,6 @@ def simulate_panels(n, beh_only=False):
 
 
 def summarize(raw):
-    # Average the two low-noise SNRs within each seed before combining tasks.
     idx = ['seed','network','stimulus','population']
     means = raw.groupby(idx,as_index=False).SNR.mean()
     target = means.population == means.stimulus.map(dict(zip(TASKS,READOUTS)))
@@ -277,7 +268,6 @@ def summarize(raw):
     b['order'] = b.network.map(NETWORKS.index)
     out = {'6B':b.sort_values(['seed','order']).drop(columns='order')}
     for key,lookup,col in [('6E',CUTOFFS,'cutoff_um'),('6H',REWIRES,'rate')]:
-        # 6E shows both outputs. 6H compares each target with its paired 0% network.
         data = means[target] if key == '6H' else means
         x = data[data.network.isin(lookup.values())].copy()
         x[col] = x.pop('network').map({v:k for k,v in lookup.items()})
@@ -286,7 +276,6 @@ def summarize(raw):
 
 
 def paired_pvalues(raw, panel_b):
-    """Two-sided signed-rank tests, with Holm correction within each panel."""
     def holm(diffs):
         p = pd.Series({k:wilcoxon(d,method='exact').pvalue for k,d in diffs.items()})
         ranked = p.sort_values() * np.arange(len(p),0,-1)
@@ -311,7 +300,6 @@ def paired_pvalues(raw, panel_b):
             if rate in (1,2,5,10):
                 controls_b[key] = dh[key]
                 controls_e[key] = target[net]-other[net]
-    # Keep the original control comparisons in the B/E families (17/14 tests).
     return {'6B':holm(db | controls_b).loc[list(db)],
             '6E':holm(de | controls_e).loc[list(de)], '6H':holm(dh)}
 

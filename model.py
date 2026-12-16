@@ -1,4 +1,3 @@
-"""Python 3.12, C++17. Run python FigureN/run.py to write results/Source_data.xlsx."""
 import ctypes as ct
 import os
 from pathlib import Path
@@ -126,7 +125,6 @@ def noise(task, level, historical=False):
 
 
 def profiles():
-    # Threshold columns in mV: DL, SL.
     dl, sl = matrix(4,'mV').T
     return dict(control=NORMAL, DL=dl, SL=sl)
 
@@ -148,7 +146,6 @@ def auc(hz):
 
 
 def snr(hz, split=150000):
-    # Floor the baseline at one spike per population.
     baseline = hz[:split].sum(0)*.0001
     signal = hz[split:].sum(0)*.0001
     return signal, baseline, signal/np.maximum(baseline, 1./CELLS[-2:])

@@ -10,8 +10,6 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from model import matrix, save
 
-# Probability rows/columns: other RGC, E, M-cell, O, NMLF, other TPN, SGC/SAC, SO.
-
 P = matrix(1,'probability')
 CASES = ('all_rgc','so_a','sgc_sac_p')
 

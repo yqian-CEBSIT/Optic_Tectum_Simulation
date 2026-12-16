@@ -13,7 +13,6 @@ DL_WEIGHTS = (1., .75, .50, .25, 0.)
 
 
 def graded_drive(g, seed):
-    # 5D uses the Figure 4 input. Equal drive is the reference for each TPN.
     ev = rgc_events(g, calcium(4, 'BD_10'))
     responses = []
     for a in DL_WEIGHTS:
@@ -25,7 +24,6 @@ def graded_drive(g, seed):
 
 
 def supplemental(g, seed, traces):
-    # S6 retains the 16° input and the unmodulated reference.
     ev = rgc_events(g, calcium(5, 'BD_16'))
     modes = {('S6CD', act, 'none'): th for act, th in
              [('DL', TH['DL']), ('Normal', NORMAL), ('SL', TH['SL'])]}
@@ -58,7 +56,6 @@ def jk_seed(seed):
 
 def jk_table(gated):
     df = pd.DataFrame(gated, columns='seed task noise condition stimulus_auc baseline_auc snr'.split())
-    # Curves use the Figure 3C/J reference. SNR gain pairs each seed and noise level.
     off = df[df.condition == 'control']
     clean = off[off.noise == 0].groupby('task').stimulus_auc.mean()
     df['normalized_response'] = df.stimulus_auc / df.task.map(clean)

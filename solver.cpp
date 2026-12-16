@@ -1,5 +1,3 @@
-// RGC groups have zero incoming edges in all tested networks. Compute their exact
-// spike indices once per frozen voltage vector and drive, in the original cell order.
 #include <vector>
 #include <algorithm>
 #include <cmath>
@@ -33,7 +31,6 @@ static void replay_core(int T,int n,int ng,const long long* bounds,const int* ix
  for(int t=0;t<T;t++){
   if (t == switch_step) {
    thresholds = stimulus_thresholds;
-   // A lower threshold can elicit a spike even in a previously quiescent block.
    std::fill(active.begin(), active.end(), 1);
   }
   int ns=0;
