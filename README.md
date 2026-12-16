@@ -15,4 +15,6 @@ For other figures, replace `Figure1` with `Figure2` through `Figure6`. The Figur
 
 Figure 5D reuses the 10° BMD input from Figure 4 and normalizes each response to equal DL and SL drive (50/50). Figure S6 uses the 16° input and an unmodulated reference.
 
+For Figure 5J–K, the curves show the mean and SEM of `normalized_response`. The numbers below the axes are mean `snr_gain` values for the activated condition, paired by seed and noise level.
+
 Each figure folder contains a script and its input data. The scripts write results to `results/Source_data.xlsx`. The [source data](Source_data.xlsx) in the repository root are provided for comparison.

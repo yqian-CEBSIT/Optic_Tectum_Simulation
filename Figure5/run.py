@@ -44,6 +44,29 @@ def supplemental(g, seed, traces):
         yield seed,panel,mode,block,*y,pi(*y)
 
 
+def jk_seed(seed):
+    g = build(seed, decimals=2)
+    for j, task in enumerate(TASKS):
+        for level in (0, .01, .05, .1):
+            ev = rgc_events(g, noise(task, level))
+            for on in (False, True):
+                th = TH[('DL','SL')[j]] if on else NORMAL
+                s, b, r = snr(response(g, ev, th, gated=on))
+                condition = 'stimulus_only' if on else 'control'
+                yield seed, task, level, condition, s[j], b[j], r[j]
+
+
+def jk_table(gated):
+    df = pd.DataFrame(gated, columns='seed task noise condition stimulus_auc baseline_auc snr'.split())
+    # Curves use the Figure 3C/J reference. SNR gain pairs each seed and noise level.
+    off = df[df.condition == 'control']
+    clean = off[off.noise == 0].groupby('task').stimulus_auc.mean()
+    df['normalized_response'] = df.stimulus_auc / df.task.map(clean)
+    matched = off.set_index(['seed', 'task', 'noise']).snr
+    df['snr_gain'] = df.snr / matched.loc[pd.MultiIndex.from_frame(df[['seed','task','noise']])].to_numpy()
+    return df
+
+
 def run(n=15):
     graded, rows, acc, gated, traces = [], [], [], [], {}
     for seed in range(1,n+1):
@@ -56,19 +79,8 @@ def run(n=15):
             for act in ('control',('DL','SL')[j]):
                 y = auc(response(g,ev,TH[act]))
                 acc.append((seed,task,act,*y,y[j]/y.sum()))
-        if seed > 5:
-            continue
-        g = build(seed,decimals=2)
-        for j, task in enumerate(TASKS):
-            for level in (0,.01,.05,.1):
-                ev = rgc_events(g,noise(task,level))
-                for on in (False,True):
-                    hz = response(g,ev,TH[('DL','SL')[j]] if on else NORMAL,gated=on)
-                    s,b,r = snr(hz)
-                    if level == 0 and not on:
-                        clean = r[j]
-                    condition = 'stimulus_only' if on else 'control'
-                    gated.append((seed,task,level,condition,s[j],b[j],r[j],r[j]/clean))
+        if seed <= 5:
+            gated.extend(jk_seed(seed))
     table = pd.DataFrame(rows,columns='seed panel mode block E_AUC O_AUC PI'.split())
     ref = table[table['mode']=='Normal'].set_index('seed')
     for ch in 'EO':
@@ -77,7 +89,7 @@ def run(n=15):
     return {'5D':pd.DataFrame(graded,columns='seed DL_weight SL_weight E_AUC O_AUC PI E_fold O_fold'.split()),
             'S6CDE':table,
             '5I':pd.DataFrame(acc,columns='seed task profile E_auc O_auc accuracy'.split()),
-            '5JK':pd.DataFrame(gated,columns='seed task noise condition stimulus_auc baseline_auc snr snr_vs_clean_control'.split()),
+            '5JK':jk_table(gated),
             'S6B':pd.DataFrame(curves,columns='condition time_from_onset_s TPN_E_Hz TPN_O_Hz'.split())}
 
 
