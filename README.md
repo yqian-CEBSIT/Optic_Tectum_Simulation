@@ -13,4 +13,6 @@ python Figure1/run.py
 
 For other figures, replace `Figure1` with `Figure2` through `Figure6`. The Figure 3 and Figure 5 scripts also cover Figures S4 and S6, respectively.
 
+Figure 5D reuses the 10° BMD input from Figure 4 and normalizes each response to equal DL and SL drive (50/50). Figure S6 uses the 16° input and an unmodulated reference.
+
 Each figure folder contains a script and its input data. The scripts write results to `results/Source_data.xlsx`. The [source data](Source_data.xlsx) in the repository root are provided for comparison.

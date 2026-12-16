@@ -9,13 +9,26 @@ from model import (TASKS, NORMAL, auc, blocks, build, calcium, pi, profiles,
                    noise, response, rgc_events, save, snr, visual)
 
 TH = profiles()
-DRIVES = [(1,0), (.75,.25), (0,0), (.25,.75), (0,1)]
+DL_WEIGHTS = (1., .75, .50, .25, 0.)
 
 
-def bmd(g, seed, traces):
-    ev = rgc_events(g,calcium(5,'BD_16'))
-    modes = {('5D',str(i),'none'):NORMAL+a*(TH['DL']-NORMAL)+b*(TH['SL']-NORMAL)
-             for i,(a,b) in enumerate(DRIVES)}
+def graded_drive(g, seed):
+    # 5D uses the Figure 4 input. Equal drive is the reference for each TPN.
+    ev = rgc_events(g, calcium(4, 'BD_10'))
+    responses = []
+    for a in DL_WEIGHTS:
+        th = NORMAL + a*(TH['DL'] - NORMAL) + (1-a)*(TH['SL'] - NORMAL)
+        responses.append(auc(response(g, ev, th)))
+    ref = responses[DL_WEIGHTS.index(.5)]
+    for a, y in zip(DL_WEIGHTS, responses):
+        yield seed, a, 1-a, *y, pi(*y), *(y/ref)
+
+
+def supplemental(g, seed, traces):
+    # S6 retains the 16° input and the unmodulated reference.
+    ev = rgc_events(g, calcium(5, 'BD_16'))
+    modes = {('S6CD', act, 'none'): th for act, th in
+             [('DL', TH['DL']), ('Normal', NORMAL), ('SL', TH['SL'])]}
     for act in ('DL','SL'):
         for block, th in blocks(TH[act]):
             modes['S6E',act,block] = th
@@ -25,19 +38,19 @@ def bmd(g, seed, traces):
         if key not in cache:
             hz = response(g,ev,th)
             cache[key] = auc(hz)
-            if seed <= 5 and mode in ('0','2','4'):
-                name = {'0':'DL','2':'Normal','4':'SL'}[mode]
-                traces.setdefault(name,[]).append(hz.reshape(600,1000,2).mean(1))
+            if seed <= 5 and panel == 'S6CD':
+                traces.setdefault(mode,[]).append(hz.reshape(600,1000,2).mean(1))
         y = cache[key]
         yield seed,panel,mode,block,*y,pi(*y)
 
 
 def run(n=15):
-    rows, acc, gated, traces = [], [], [], {}
+    graded, rows, acc, gated, traces = [], [], [], [], {}
     for seed in range(1,n+1):
         g = build(seed)
         if seed <= 10:
-            rows.extend(bmd(g,seed,traces))
+            graded.extend(graded_drive(g, seed))
+            rows.extend(supplemental(g, seed, traces))
         for j, task in enumerate(TASKS):
             ev = rgc_events(g,visual(task))
             for act in ('control',('DL','SL')[j]):
@@ -57,11 +70,12 @@ def run(n=15):
                     condition = 'stimulus_only' if on else 'control'
                     gated.append((seed,task,level,condition,s[j],b[j],r[j],r[j]/clean))
     table = pd.DataFrame(rows,columns='seed panel mode block E_AUC O_AUC PI'.split())
-    ref = table[table['mode']=='2'].set_index('seed')
+    ref = table[table['mode']=='Normal'].set_index('seed')
     for ch in 'EO':
         table[ch+'_fold'] = table[ch+'_AUC']/table.seed.map(ref[ch+'_AUC'])
     curves = [(k,(i+.5)/10-30,*v) for k,y in traces.items() for i,v in enumerate(np.mean(y,axis=0))]
-    return {'5D_S6CDE':table,
+    return {'5D':pd.DataFrame(graded,columns='seed DL_weight SL_weight E_AUC O_AUC PI E_fold O_fold'.split()),
+            'S6CDE':table,
             '5I':pd.DataFrame(acc,columns='seed task profile E_auc O_auc accuracy'.split()),
             '5JK':pd.DataFrame(gated,columns='seed task noise condition stimulus_auc baseline_auc snr snr_vs_clean_control'.split()),
             'S6B':pd.DataFrame(curves,columns='condition time_from_onset_s TPN_E_Hz TPN_O_Hz'.split())}
