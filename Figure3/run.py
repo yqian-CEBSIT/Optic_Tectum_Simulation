@@ -31,23 +31,32 @@ def cj(n):
     return {'3CJ':x}
 
 
+def dk_auc(hz):
+    # 3D/K only: baseline 0–13 s, signal 13–30 s, no denominator floor.
+    dt = 0.0001
+    split, end = 130_000, 300_000
+    if len(hz) != end:
+        raise ValueError("3D/K requires a 30 s trace at 0.1 ms resolution")
+    return hz[split:end].sum(0)*dt, hz[:split].sum(0)*dt
+
+
 def dk(n):
     tables = [matrix(3,k) for k in 'NEI']
     cells = matrix(3,'cells').astype(int).T
     rows = []
-    # Reproduce the historical examples selected for the curves, not an inferential sample.
+    # Historical examples selected by fold change or curve similarity.
     plan = pd.DataFrame(matrix(3,'seeds')).groupby([0,1]).head(n)
     for j,nl,r,*seeds in plan.to_numpy():
         j = int(j)
         u = noise(TASKS[j],nl,historical=True)
         for k,seed in enumerate(seeds):
             g = build(int(seed),tables[k],cells[k],2)
-            s,b,_ = snr(response(g,rgc_events(g,u)),130000)
+            s,b = dk_auc(response(g,rgc_events(g,u)))
             ratio = s[j]/b[j] if b[j] else np.nan
             if k == 0:
                 ref = (int(seed),s[j],b[j],ratio)
             else:
-                fold = ratio/ref[-1] if ref[-1] else np.nan
+                fold = ratio/ref[-1] if np.isfinite(ref[-1]) and ref[-1] != 0 else np.nan
                 rows.append((int(r),TASKS[j],nl,('only_e','only_i')[k-1],int(seed),s[j],b[j],ratio,*ref,fold))
     cols = 'round task nl arm seed signal_AUC baseline_AUC raw_SNR seed_noTIN signal_AUC_noTIN baseline_AUC_noTIN raw_SNR_noTIN fold'
     return {'3DK':pd.DataFrame(rows,columns=cols.split())}

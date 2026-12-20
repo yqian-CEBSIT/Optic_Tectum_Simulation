@@ -19,4 +19,17 @@ In Figure 5J–K, lines show `normalized_response` (mean ± SEM across five netw
 
 The `3DK` sheet contains the historical simulations selected for the plotted curves, as described in STAR Methods. Undefined ratios are blank and excluded from the mean and SEM.
 
-Each figure folder contains a script and its input data. The scripts write results to `results/Source_data.xlsx`. The [source data](Source_data.xlsx) in the repository root are provided for comparison.
+The scripts for Figures 1–6 write results to `results/Source_data.xlsx`. The [source data](Source_data.xlsx) in the repository root are provided for comparison.
+
+## Figure S3H–K
+
+For the topology analysis, run the following commands from the repository root.
+
+```bash
+cd FigureS3
+c++ -O3 -std=c++17 -fPIC -shared reach.cpp -o reach.so
+python rerun.py
+python verify.py
+```
+
+The scripts use the 44 TIN morphotypes at 2 μm. Each ordered pair is sampled independently for this analysis. Compare `network_metrics.csv` with sheets `S3H` and `S3K`, and `mean_distribution.csv` with `S3IJ`. The `out_out` column gives source and target out-degree assortativity.
