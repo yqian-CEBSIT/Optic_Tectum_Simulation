@@ -8,7 +8,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from model import (CELLS, LEVELS, NAMES, TASKS, build, matrix, noise, response,
                    rgc_events, save, snr)
 
-TOP = [('E_S56_SGC','E_S34_SGC_SAC','E_S12_S56'), ('E_S12','E_S12_S56','E_S56_SGC')]
+TOP_THREE = [('E_S56_SGC','E_S34_SGC_SAC','E_S12_S56'), ('E_S12','E_S12_S56','E_S56_SGC')]
+# Fourth type from the submitted Figure 3E/L, added to the three highest scores per stimulus.
+SELECTED = [group + (extra,) for group, extra in zip(TOP_THREE, ('E_S34_S56', 'E_S56'))]
 LOW = (.01,.05)
 
 
@@ -33,6 +35,7 @@ def dk(n):
     tables = [matrix(3,k) for k in 'NEI']
     cells = matrix(3,'cells').astype(int).T
     rows = []
+    # Reproduce the historical examples selected for the curves, not an inferential sample.
     plan = pd.DataFrame(matrix(3,'seeds')).groupby([0,1]).head(n)
     for j,nl,r,*seeds in plan.to_numpy():
         j = int(j)
@@ -47,7 +50,7 @@ def dk(n):
                 fold = ratio/ref[-1] if ref[-1] else np.nan
                 rows.append((int(r),TASKS[j],nl,('only_e','only_i')[k-1],int(seed),s[j],b[j],ratio,*ref,fold))
     cols = 'round task nl arm seed signal_AUC baseline_AUC raw_SNR seed_noTIN signal_AUC_noTIN baseline_AUC_noTIN raw_SNR_noTIN fold'
-    return {'3DK_selected':pd.DataFrame(rows,columns=cols.split())}
+    return {'3DK':pd.DataFrame(rows,columns=cols.split())}
 
 
 def lesion(g, j, arm):
@@ -56,8 +59,8 @@ def lesion(g, j, arm):
     dst = g['indices']
     src = np.repeat(np.arange(len(g['V']),dtype=np.int32),np.diff(g['indptr']))
     kind = np.repeat(np.arange(len(CELLS)),CELLS)
-    if arm in ('target3','remaining17'):
-        group = TOP[j] if arm == 'target3' else np.setdiff1d(NAMES[6:26],TOP[j])
+    if arm in ('target4','remaining16'):
+        group = SELECTED[j] if arm == 'target4' else np.setdiff1d(NAMES[6:26],SELECTED[j])
         hit = np.isin(NAMES,group)[kind]
         keep = ~(hit[src] | hit[dst])
     else:
@@ -70,7 +73,7 @@ def lesion(g, j, arm):
 
 
 def paired(n, screen):
-    arms = ['no_TIN',*NAMES[6:-2]] if screen else ['intact','target3','remaining17']
+    arms = ['no_TIN',*NAMES[6:-2]] if screen else ['intact','target4','remaining16']
     rows = []
     for i in range(n):
         seed = (1 if screen else 401)+i
