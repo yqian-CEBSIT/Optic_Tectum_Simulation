@@ -1,4 +1,7 @@
-"""Figure 3 and S4. Run all panels or specify CJ, DK, EL or FM and a sample count."""
+"""Run Figure 3 and S4 panels together or specify CJ, DK, EL or FM."""
+import argparse
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import sys
 import numpy as np
@@ -8,9 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from model import (CELLS, LEVELS, NAMES, TASKS, build, matrix, noise, response,
                    rgc_events, save, snr)
 
-TOP_THREE = [('E_S56_SGC','E_S34_SGC_SAC','E_S12_S56'), ('E_S12','E_S12_S56','E_S56_SGC')]
-# Fourth type from the submitted Figure 3E/L, added to the three highest scores per stimulus.
-SELECTED = [group + (extra,) for group, extra in zip(TOP_THREE, ('E_S34_S56', 'E_S56'))]
+# Top three by mean robustness score in 3EL_S4, in looming and SMD order.
+SELECTED = [('E_S56_SGC','E_S34_SGC_SAC','E_S12_S56'), ('E_S12','E_S12_S56','E_S56_SGC')]
 LOW = (.01,.05)
 
 
@@ -31,35 +33,57 @@ def cj(n):
     return {'3CJ':x}
 
 
-def dk_auc(hz):
-    # 3D/K only: baseline 0–13 s, signal 13–30 s, no denominator floor.
-    dt = 0.0001
-    split, end = 130_000, 300_000
-    if len(hz) != end:
-        raise ValueError("3D/K requires a 30 s trace at 0.1 ms resolution")
-    return hz[split:end].sum(0)*dt, hz[:split].sum(0)*dt
+def dk_response(g, drive, j):
+    # Use the same 15 s baseline, 15 s signal and population AUC floor as C/J.
+    signal, baseline, ratio = snr(response(g, rgc_events(g, drive)))
+    return signal[j], baseline[j], ratio[j]
 
 
-def dk(n):
-    tables = [matrix(3,k) for k in 'NEI']
-    cells = matrix(3,'cells').astype(int).T
+def dk(n, workers=1):
+    # Columns: task, noise level, round ID, no-TIN seed, e-only seed, i-only seed.
+    seeds = pd.DataFrame(matrix(3, 'seeds'))
+    groups = seeds.groupby([0, 1])
+    expected = pd.MultiIndex.from_product([range(len(TASKS)), LEVELS])
+    if (seeds.shape != (15 * len(expected), 6) or seeds.isna().any().any()
+            or seeds.duplicated([0, 1, 2]).any()
+            or not groups.size().reindex(expected).eq(15).all()):
+        raise ValueError('Expected 15 distinct D/K rounds per task and noise level')
+    tables = [matrix(3, key) for key in 'NEI']
+    sizes = matrix(3, 'cells').astype(int).T
+    if not np.all(sizes[:, -2:] == CELLS[-2:]):
+        raise ValueError('The C/J SNR floor requires matching TPN population sizes')
     rows = []
-    # Historical examples selected by fold change or curve similarity.
-    plan = pd.DataFrame(matrix(3,'seeds')).groupby([0,1]).head(n)
-    for j,nl,r,*seeds in plan.to_numpy():
-        j = int(j)
-        u = noise(TASKS[j],nl,historical=True)
-        for k,seed in enumerate(seeds):
-            g = build(int(seed),tables[k],cells[k],2)
-            s,b = dk_auc(response(g,rgc_events(g,u)))
-            ratio = s[j]/b[j] if b[j] else np.nan
-            if k == 0:
-                ref = (int(seed),s[j],b[j],ratio)
-            else:
-                fold = ratio/ref[-1] if np.isfinite(ref[-1]) and ref[-1] != 0 else np.nan
-                rows.append((int(r),TASKS[j],nl,('only_e','only_i')[k-1],int(seed),s[j],b[j],ratio,*ref,fold))
-    cols = 'round task nl arm seed signal_AUC baseline_AUC raw_SNR seed_noTIN signal_AUC_noTIN baseline_AUC_noTIN raw_SNR_noTIN fold'
-    return {'3DK':pd.DataFrame(rows,columns=cols.split())}
+    pending = deque()
+
+    def collect():
+        task, nl, r, triplet, jobs = pending.popleft()
+        ref, e, i = (job.result() for job in jobs)
+        for arm, seed, result in zip(('only_e', 'only_i'), triplet[1:], (e, i)):
+            fold = result[2] / ref[2] if ref[2] > 0 else np.nan
+            rows.append((r, task, nl, arm, seed, *result, triplet[0], *ref, fold))
+        done = len(rows) // 2
+        if done % 15 == 0 or done == 12 * n:
+            print(f'D/K: {done}/{12*n} seed triplets', flush=True)
+
+    # Build serially because build() resets global RNGs. Only the simulations
+    # run concurrently, with a bounded number of networks in memory.
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for j, nl, r, *values in groups.head(n).itertuples(index=False, name=None):
+            task = TASKS[int(j)]
+            drive = noise(task, nl)
+            triplet = tuple(map(int, values))
+            jobs = []
+            for k, seed in enumerate(triplet):
+                g = build(seed, tables[k], sizes[k], 2)
+                jobs.append(pool.submit(dk_response, g, drive, int(j)))
+            pending.append((task, nl, int(r), triplet, jobs))
+            if 3 * len(pending) >= workers:
+                collect()
+        while pending:
+            collect()
+    cols = ('round task nl arm seed signal_AUC baseline_AUC SNR '
+            'seed_noTIN signal_AUC_noTIN baseline_AUC_noTIN SNR_noTIN fold')
+    return {'3DK': pd.DataFrame(rows, columns=cols.split())}
 
 
 def lesion(g, j, arm):
@@ -68,8 +92,8 @@ def lesion(g, j, arm):
     dst = g['indices']
     src = np.repeat(np.arange(len(g['V']),dtype=np.int32),np.diff(g['indptr']))
     kind = np.repeat(np.arange(len(CELLS)),CELLS)
-    if arm in ('target4','remaining16'):
-        group = SELECTED[j] if arm == 'target4' else np.setdiff1d(NAMES[6:26],SELECTED[j])
+    if arm in ('target3','remaining17'):
+        group = SELECTED[j] if arm == 'target3' else np.setdiff1d(NAMES[6:26],SELECTED[j])
         hit = np.isin(NAMES,group)[kind]
         keep = ~(hit[src] | hit[dst])
     else:
@@ -82,7 +106,7 @@ def lesion(g, j, arm):
 
 
 def paired(n, screen):
-    arms = ['no_TIN',*NAMES[6:-2]] if screen else ['intact','target4','remaining16']
+    arms = ['no_TIN',*NAMES[6:-2]] if screen else ['intact','target3','remaining17']
     rows = []
     for i in range(n):
         seed = (1 if screen else 401)+i
@@ -105,8 +129,19 @@ def paired(n, screen):
 
 
 if __name__ == '__main__':
-    panel = sys.argv[1].upper() if len(sys.argv)>1 else 'ALL'
-    n = int(sys.argv[2]) if len(sys.argv)>2 else 15
-    jobs = {'CJ':cj, 'DK':dk, 'EL':lambda k: paired(k,True), 'FM':lambda k: paired(k,False)}
-    for name in (jobs if panel == 'ALL' else [panel]):
-        save(jobs[name](n))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('panel', nargs='?', type=str.upper, default='ALL',
+                        choices=['ALL','CJ','DK','EL','FM'])
+    parser.add_argument('n', nargs='?', type=int, default=15,
+                        help='Number of rounds (1 to 15 for D/K)')
+    parser.add_argument('--workers', type=int, default=1,
+                        help='Concurrent D/K trajectories. Graph construction is serial.')
+    args = parser.parse_args()
+    if args.n < 1 or (args.n > 15 and args.panel in ('DK','ALL')):
+        parser.error('Use a positive sample count, at most 15 for D/K')
+    if args.workers < 1:
+        parser.error('--workers must be positive')
+    jobs = {'CJ':cj, 'DK':lambda n: dk(n, args.workers),
+            'EL':lambda n: paired(n,True), 'FM':lambda n: paired(n,False)}
+    for name in (jobs if args.panel == 'ALL' else [args.panel]):
+        save(jobs[name](args.n))

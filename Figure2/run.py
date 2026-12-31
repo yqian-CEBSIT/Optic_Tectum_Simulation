@@ -7,6 +7,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from model import TASKS, auc, build, matrix, response, rgc_events, save, visual
 
 
+# Figures 2F and 2I: the cumulative ranking was computed offline because
+# each round requires a new simulation for every remaining morphotype.
+# For each stimulus, start with all 44 TIN morphotypes. In separate runs,
+# disconnect each candidate in turn, keeping earlier removals disconnected.
+# Score each run by the target TPN AUC divided by the sum of both TPN AUCs.
+# Permanently remove the candidate that leaves the highest accuracy, restore
+# the other candidates, and repeat the scan until no TINs remain. Reverse
+# the removal order to rank morphotypes from most to least critical.
+# For Figures 2G and 2J, the specific and nonspecific matrices below encode
+# the resulting top two i-TINs and the other 42 morphotypes, respectively.
 def run(n=15):
     data, ratios = [], []
     drives = [visual(task) for task in TASKS]

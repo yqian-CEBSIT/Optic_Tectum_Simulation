@@ -1,6 +1,7 @@
 import ctypes as ct
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 from functools import lru_cache
@@ -73,7 +74,8 @@ def build(seed, prob=PROB, sizes=CELLS, decimals=3):
     pars = dict(V_rest=-60., V_th=-50., V_reset=-60., tau=20., tau_ref=5.,
                 R=1., V_initializer=bp.init.Normal(-55., 2.), method='exp_auto')
     cells = [bp.dyn.LifRef(int(n), **pars) for n in sizes]
-    bounds = np.r_[0, np.cumsum(sizes)]
+    # The solver takes long long offsets, including on Windows (NumPy 1.x).
+    bounds = np.r_[0, np.cumsum(sizes, dtype=np.int64)].astype(np.int64, copy=False)
     p = prob.round(decimals)
     p[sizes == 0, :] = p[:, sizes == 0] = 0
     blocks = {}
@@ -117,11 +119,9 @@ def visual(task):
     return calcium(2,name+'_Ex', visual=True)
 
 
-def noise(task, level, historical=False):
+def noise(task, level):
     name = ('NLooming' if task == 'looming' else 'NSD') + LEVELS[level]
-    if historical and name == 'NSD005':
-        name = 'DK_NSD005'
-    return calcium(3,name, 30, 0 if historical else 2000)
+    return calcium(3, name, 30, 2000)
 
 
 def profiles():
@@ -156,13 +156,25 @@ def pi(e, o):
 
 
 _tmp = tempfile.TemporaryDirectory()
-_so = Path(_tmp.name)/'solver.so'
-subprocess.run([os.getenv('CXX','c++'), '-O3','-std=c++17','-ffp-contract=off','-shared',
-                '-fPIC', str(ROOT/'solver.cpp'), '-o', str(_so)], check=True)
+_so = Path(_tmp.name)/('solver.dll' if os.name == 'nt' else 'solver.so')
+_compiler = os.getenv('CXX') or ('cl' if os.name == 'nt' and shutil.which('cl') else 'c++')
+if os.name == 'nt' and Path(_compiler).stem.lower() == 'cl':
+    exports = ['rgc_events', 'free_events', 'replay', 'replay_stimulus']
+    subprocess.run([_compiler, '/nologo', '/LD', '/O2', '/EHsc', '/fp:strict',
+                    '/std:c++17', str(ROOT/'solver.cpp'), '/link', '/OUT:solver.dll',
+                    *['/EXPORT:' + name for name in exports]], cwd=_tmp.name, check=True)
+else:
+    subprocess.run([_compiler, '-O3','-std=c++17','-ffp-contract=off','-shared',
+                    '-fPIC', str(ROOT/'solver.cpp'), '-o', str(_so)], check=True)
 i32 = np.ctypeslib.ndpointer(np.int32, flags='C_CONTIGUOUS')
 i64 = np.ctypeslib.ndpointer(np.int64, flags='C_CONTIGUOUS')
 f64 = np.ctypeslib.ndpointer(np.float64, flags='C_CONTIGUOUS')
 lib = ct.CDLL(str(_so))
+if os.name == 'nt':
+    # Release the DLL before TemporaryDirectory tries to remove it at exit.
+    import atexit
+    from _ctypes import FreeLibrary
+    atexit.register(FreeLibrary, lib._handle)
 lib.rgc_events.argtypes = [ct.c_int, ct.c_int, i64, f64, f64, f64, ct.c_double, i32]
 lib.rgc_events.restype = ct.POINTER(ct.c_int)
 lib.free_events.argtypes = [ct.POINTER(ct.c_int)]

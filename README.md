@@ -4,32 +4,25 @@ This repository contains the code and data used to reproduce the simulations in 
 
 ## Run a simulation
 
-Use Python 3.12 and a C++17 compiler. From the repository root, run the following commands for Figure 1.
+Use Python 3.12 and a C++17 compiler. Figures 1–6 use `c++` by default, or `cl` from an x64 Visual Studio developer shell on Windows. Set `CXX` to override the compiler. From the repository root, run the following commands for Figure 1.
 
 ```bash
 python -m pip install -r requirements.txt
 python Figure1/run.py
 ```
 
-For other figures, replace `Figure1` with `Figure2` through `Figure6`. The Figure 3 and Figure 5 scripts also cover Figures S4 and S6, respectively.
+For the other figures, replace `Figure1` with `Figure2` through `Figure6`. Each script writes to `results/Source_data.xlsx` and replaces only its own output sheets. The reference [source data](Source_data.xlsx) in the repository root are unchanged.
 
-Figure 5D reuses the 10° BMD input from Figure 4 and normalizes each response to equal DL and SL drive (50/50). Figure S6 uses the 16° input and an unmodulated reference.
+## Figure 3
 
-In Figure 5J–K, lines show `normalized_response` (mean ± SEM across five networks). Values below each noise level show the mean paired `snr_gain` (on/off).
+Run `python Figure3/run.py DK 15` to reproduce panels D and K. Each task and noise level uses the 15 seed triplets in `Figure3/inputs.xlsx` (sheet `seeds`). The columns give the task index, noise level, round ID and seeds for the no-TIN, e-TIN-only and i-TIN-only networks. The script uses these fixed rounds directly.
 
-The `3DK` sheet contains the historical simulations selected for the plotted curves, as described in STAR Methods. Undefined ratios are blank and excluded from the mean and SEM.
+For each round, divide the target SNR by that of the corresponding no-TIN network. The baseline and stimulus windows each last 15 s. The minimum denominator for SNR is one spike across the population. Plot the mean and SEM of the defined ratios in `3DK`. At SMD noise level 0.5, the reference SNR is zero in every round, so both ratios are undefined.
 
-The scripts for Figures 1–6 write results to `results/Source_data.xlsx`. The [source data](Source_data.xlsx) in the repository root are provided for comparison.
+The `CJ`, `EL` and `FM` options run the other Figure 3 analyses. `EL` also covers Figure S4. The Figure 5 script includes the Figure S6 simulations.
 
-## Figure S3H–K
+## Model timing
 
-For the topology analysis, run the following commands from the repository root.
+The full-network solver uses 0.1 ms time steps. After a spike, the membrane potential stays at reset for the next five steps (0.5 ms). Figure 1 uses BrainPy's separate feedforward model.
 
-```bash
-cd FigureS3
-c++ -O3 -std=c++17 -fPIC -shared reach.cpp -o reach.so
-python rerun.py
-python verify.py
-```
-
-The scripts use the 44 TIN morphotypes at 2 μm. Each ordered pair is sampled independently for this analysis. Compare `network_metrics.csv` with sheets `S3H` and `S3K`, and `mean_distribution.csv` with `S3IJ`. The `out_out` column gives source and target out-degree assortativity.
+The simulation code is distributed under the [MIT License](LICENSE).
